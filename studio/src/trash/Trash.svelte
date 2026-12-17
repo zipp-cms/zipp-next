@@ -57,8 +57,11 @@
 
 	function purgeEntry(e: TrashedEntry) {
 		const question = e.children
-			? t('trash.confirmEntryChildren', { name: e.title, n: e.children })
-			: t('trash.confirmDelete', { name: e.title });
+			? t('trash.confirmEntryChildren', {
+					name: titleOf(e),
+					n: e.children,
+				})
+			: t('trash.confirmDelete', { name: titleOf(e) });
 		if (!confirm(question)) return;
 		run(() => purge('entries', e.id));
 	}
@@ -96,7 +99,7 @@
 		{t('trash.restored')}
 		<Links
 			links={restored.map(e => ({
-				text: e.title,
+				text: titleOf(e),
 				href: entryPath(e.section, e.id),
 			}))}
 		/>
@@ -161,7 +164,7 @@
 				<td>{sectionName(schema, e.section)}</td>
 				{@render deleted(e)}
 				{@render actions(
-					e.title,
+					titleOf(e),
 					() => restoreEntry(e),
 					() => purgeEntry(e),
 				)}

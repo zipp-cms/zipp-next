@@ -9,6 +9,9 @@
   twice it could create a new user twice.
 - A dropped folder whose name starts or ends with a space uploads its
   files into it, no longer to the top of the library.
+- An entry without a title shows as Untitled everywhere: in links,
+  the search, the trash, an asset's usage, Setup and the questions
+  before it goes to the trash, which had an empty name.
 
 ## 0.3.0 (2026-11-14)
 
