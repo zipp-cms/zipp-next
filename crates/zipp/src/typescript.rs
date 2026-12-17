@@ -126,14 +126,9 @@ fn fields(schema: &Schema, comp: &Component, draft: bool) -> String {
 			}
 			FieldKind::Markdown => "string".into(),
 			FieldKind::Texts { .. } => "Record<string, string>".into(),
-			FieldKind::Checkboxes { options } => format!(
-				"({})[]",
-				options
-					.iter()
-					.map(|o| format!("{:?}", o.value))
-					.collect::<Vec<_>>()
-					.join(" | ")
-			),
+			FieldKind::Checkboxes { options } => {
+				format!("({})[]", union(options.iter().map(|o| &o.value)))
+			}
 			FieldKind::Table { columns } => format!(
 				"{{ {} }}[]",
 				columns
@@ -143,16 +138,12 @@ fn fields(schema: &Schema, comp: &Component, draft: bool) -> String {
 					.join("; ")
 			),
 			FieldKind::Navigation { .. } => "NavItem[]".into(),
-			FieldKind::Dropdown { options } => options
-				.iter()
-				.map(|o| format!("{:?}", o.value))
-				.collect::<Vec<_>>()
-				.join(" | "),
-			FieldKind::ButtonGroup { options } => options
-				.iter()
-				.map(|o| format!("{:?}", o.value))
-				.collect::<Vec<_>>()
-				.join(" | "),
+			FieldKind::Dropdown { options } => {
+				union(options.iter().map(|o| &o.value))
+			}
+			FieldKind::ButtonGroup { options } => {
+				union(options.iter().map(|o| &o.value))
+			}
 			FieldKind::Group { component } => {
 				format!("{}{suffix}Fields", upper_first(component))
 			}
@@ -180,16 +171,20 @@ fn fields(schema: &Schema, comp: &Component, draft: bool) -> String {
 	out + "}"
 }
 
+/// One of the values, `"a" | "b"`.
+fn union<'a>(values: impl Iterator<Item = &'a String>) -> String {
+	let values: Vec<String> = values.map(|v| format!("{v:?}")).collect();
+	values.join(" | ")
+}
+
 /// The type of a cell of a table, like the field of its kind.
 fn cell_type(kind: &ColumnKind) -> String {
 	match kind {
 		ColumnKind::Number { .. } => "number".into(),
 		ColumnKind::Boolean => "boolean".into(),
-		ColumnKind::Dropdown { options } => options
-			.iter()
-			.map(|o| format!("{:?}", o.value))
-			.collect::<Vec<_>>()
-			.join(" | "),
+		ColumnKind::Dropdown { options } => {
+			union(options.iter().map(|o| &o.value))
+		}
 		ColumnKind::Link { .. } => LINK.into(),
 		ColumnKind::Text
 		| ColumnKind::Url
