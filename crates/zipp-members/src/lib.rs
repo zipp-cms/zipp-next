@@ -85,11 +85,11 @@ impl Plugin for Members {
 
 	fn check(&self, schema: &Schema) -> Result<(), String> {
 		if self.sections.is_empty() {
-			return Err("members: no section, add one with .section".into());
+			return Err("no section, add one with .section".into());
 		}
 		for s in &self.sections {
 			if schema.get_section(s).is_none() {
-				return Err(format!("members: there is no section {s}"));
+				return Err(format!("there is no section {s}"));
 			}
 		}
 		Ok(())

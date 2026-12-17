@@ -66,6 +66,20 @@ fn schema() -> Schema {
 		)
 }
 
+#[test]
+fn mistakes_of_the_code() {
+	let s = Schema::new().site("de", "Deutsch", "de");
+	let err = |m: Members| s.clone().plugin(m).check().unwrap_err();
+	assert_eq!(
+		err(Members::new()),
+		"members: no section, add one with .section"
+	);
+	assert_eq!(
+		err(Members::new().section("posts")),
+		"members: there is no section posts"
+	);
+}
+
 fn new_post(title: &str) -> CreateReq {
 	CreateReq {
 		section: "posts".into(),
