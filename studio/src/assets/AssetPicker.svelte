@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { untrack } from 'svelte';
+	import { onDestroy, untrack } from 'svelte';
 	import { t } from '../i18n/index.svelte';
 	import type { Asset } from './api';
 	import { AssetPickerState } from './assetPicker.svelte';
@@ -45,6 +45,7 @@
 			}),
 	);
 	const { lib } = picker;
+	onDestroy(() => lib.stop());
 	const upload = (items: Upload[]) => picker.upload(items);
 
 	const drag = new FileDrag(upload, () => true);

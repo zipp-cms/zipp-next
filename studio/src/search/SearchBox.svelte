@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { tick } from 'svelte';
+	import { onDestroy, tick } from 'svelte';
 	import { layer, trapTab } from 'zipp-ui/layers';
 	import Icon from 'zipp-ui/Icon.svelte';
 	import { go, site } from '../core/router.svelte';
@@ -32,10 +32,10 @@
 	// also from a field that has the focus, unlike autofocus
 	$effect(() => input?.focus());
 
-	const close = () => {
-		s.stop();
-		searchBox.open = false;
-	};
+	// also when Cmd+K closes it
+	onDestroy(() => s.stop());
+
+	const close = () => (searchBox.open = false);
 
 	function open(hit: Hit) {
 		close();
