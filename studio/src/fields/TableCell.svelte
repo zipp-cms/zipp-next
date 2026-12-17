@@ -80,7 +80,7 @@
 		placeholder={column.kind === 'url' ? 'https://…' : ''}
 		value={value ?? ''}
 		aria-label={column.label}
-		oninput={e => onchange(e.currentTarget.value)}
+		oninput={e => onchange(e.currentTarget.value || null)}
 	/>
 {/if}
 
