@@ -47,8 +47,8 @@ function unstash() {
 /**
  * Who is logged in: the user of the session, whose token `client.ts`
  * keeps and sends. The server renews it when the studio opens and it
- * ends soon, so who uses the studio stays logged in. One instance, `session`; pages get it in
- * `loadProps` too.
+ * ends soon, so who uses the studio stays logged in. One instance,
+ * `session`; pages get it in `loadProps` too.
  */
 export class Session {
 	user = $state<User | null>(null);
