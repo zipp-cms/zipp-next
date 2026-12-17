@@ -9,10 +9,10 @@ use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 
 use super::Session;
-use crate::Schema;
 use crate::db::{DAY_MS, HOUR_MS, MINUTE_MS, now, random_token, token_hash};
 use crate::error::{Error, Result};
 use crate::mail::Mail;
+use crate::{Schema, Site};
 
 /// What a link does.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -243,8 +243,14 @@ pub(crate) fn link_url(
 /// Whether a user's mails are German: the language they chose in the
 /// studio, else German when the primary site is, else English.
 pub(crate) fn german_mail(schema: &Schema, language: &str) -> bool {
+	german_on(schema.primary_site(), language)
+}
+
+/// [`german_mail`] with another site than the primary one deciding
+/// without a choice: the site a member's link goes to.
+pub(crate) fn german_on(site: &Site, language: &str) -> bool {
 	match language {
-		"" => schema.primary_site().language.starts_with("de"),
+		"" => site.language.starts_with("de"),
 		language => language == "de",
 	}
 }

@@ -4,11 +4,11 @@ use axum::{Json, Router};
 
 use super::api::*;
 use super::links::{
-	self, german_mail, get_link, link_mail, link_url, login_as_session,
-	new_link, reset_target, take_link,
+	self, german_mail, german_on, get_link, link_mail, link_url,
+	login_as_session, new_link, reset_target, take_link,
 };
 use super::sessions::{end_site_session, new_site_session};
-use super::site::{bearer, new_site_link, site_link_mail, site_url};
+use super::site::{bearer, new_site_link, site_link_mail, site_of, site_url};
 use super::{
 	Session, SiteUser, end_session, hash_password, login, new_session,
 	renew_session, role_of, set_password_hash, studio_role, token_of,
@@ -122,19 +122,22 @@ fn send_reset(state: AppState, email: &str, site: Option<&str>) -> Result<()> {
 		return Ok(());
 	};
 	let kind = links::Kind::Reset;
-	let german = german_mail(&state.schema, &language);
 	let role = role_of(&conn, id)?;
 	let mail = if studio_role(&state.schema, role.as_deref()) {
 		if state.public_url.is_empty() {
 			return Ok(());
 		}
 		let (url, _) = new_link(&conn, &state.public_url, id, kind, None)?;
+		let german = german_mail(&state.schema, &language);
 		link_mail(&state.public_url, kind, &email, &url, None, german)
 	} else {
+		let site_handle = site;
 		let Ok(site) = site_url(&state.schema, &state.site_urls, site) else {
 			return Ok(());
 		};
 		let (url, _) = new_site_link(&conn, &site, id, kind, None)?;
+		let asked = site_of(&state.schema, &state.site_urls, site_handle);
+		let german = german_on(asked, &language);
 		site_link_mail(&site, kind, &email, &url, None, german)
 	};
 	drop(conn);

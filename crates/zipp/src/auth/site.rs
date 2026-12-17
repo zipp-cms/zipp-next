@@ -25,7 +25,7 @@ use crate::SiteUrls;
 use crate::db::{Db, now};
 use crate::error::{Error, Result};
 use crate::mail::Mail;
-use crate::schema::Schema;
+use crate::schema::{Schema, Site};
 
 /// The user of a website request, from its bearer site token; without
 /// one the route answers 401. For the website routes of plugins.
@@ -109,6 +109,20 @@ pub(crate) fn site_url(
 				"links of the website need its url: serve --site-url".into(),
 			)
 		})
+}
+
+/// The site whose url [`site_url`] takes: its language is the one of the
+/// mail, a member has none of their own.
+pub(crate) fn site_of<'a>(
+	schema: &'a Schema,
+	urls: &SiteUrls,
+	site: Option<&str>,
+) -> &'a Site {
+	let found = match site {
+		Some(s) => schema.get_site(s),
+		None => schema.sites.iter().find(|s| urls.get(&s.handle).is_some()),
+	};
+	found.unwrap_or(schema.primary_site())
 }
 
 /// A new invite or reset link of a user to the website's page
