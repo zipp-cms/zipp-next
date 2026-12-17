@@ -5,6 +5,7 @@
 	import FieldLabel from './FieldLabel.svelte';
 	import { fieldComponent } from './registry';
 	import { hasControl, labelId } from './labels';
+	import { rowErrors } from './errors';
 	import FieldGroup from 'zipp-ui/FieldGroup.svelte';
 
 	/**
@@ -36,25 +37,6 @@
 		/** in a card like a group, a tab or type of `card` in the code */
 		card?: boolean;
 	} = $props();
-
-	// kinds whose editor has no place for the errors inside its value
-	// (a cell of a table, a link of a navigation, a text), they show
-	// under the field: `#2 url: …`
-	const ROWS = ['table', 'navigation', 'texts'];
-
-	function inside(field: Component['fields'][number], path: string) {
-		if (!ROWS.includes(field.kind)) return [];
-		return Object.entries(errors)
-			.filter(([p]) => p.startsWith(path + '.'))
-			.map(([p, message]) => {
-				const at = p
-					.slice(path.length + 1)
-					.split('.')
-					.map(s => (/^\d+$/.test(s) ? `#${+s + 1}` : s))
-					.join(' ');
-				return `${at}: ${message}`;
-			});
-	}
 
 	// those of the tab whose conditions hold, live while editing
 	const shown = $derived(
@@ -111,9 +93,9 @@
 						{changed}
 					/>
 					{#if errors[path]}<p class="error">{errors[path]}</p>{/if}
-					{#each inside(field, path) as e (e)}<p class="error">
-							{e}
-						</p>{/each}
+					{#each rowErrors(field, errors, path) as e (e)}
+						<p class="error">{e}</p>
+					{/each}
 				</div>
 			</div>
 		{/each}
