@@ -83,29 +83,25 @@ impl TestServer {
 		let mut hooks = (*self.state.hooks).clone();
 		hooks.push(Arc::new(hook));
 		self.state.hooks = Arc::new(hooks);
-		self.app = app(&self.state, self.routes.clone());
-		self
+		self.rebuilt()
 	}
 
 	/// Routes of the site, like [`Cms::routes`](crate::Cms::routes).
 	pub fn routes(mut self, routes: Router<AppState>) -> Self {
 		self.routes = self.routes.clone().merge(routes);
-		self.app = app(&self.state, self.routes.clone());
-		self
+		self.rebuilt()
 	}
 
 	/// Development mode, like `serve --dev`.
 	pub fn dev(mut self) -> Self {
 		self.state.dev = true;
-		self.app = app(&self.state, self.routes.clone());
-		self
+		self.rebuilt()
 	}
 
 	/// The cms' url, like `serve --public-url`; empty is none.
 	pub fn public_url(mut self, url: &str) -> Self {
 		self.state.public_url = Arc::new(url.into());
-		self.app = app(&self.state, self.routes.clone());
-		self
+		self.rebuilt()
 	}
 
 	/// The url of each site, like `serve --site-url`: previews, and
@@ -119,15 +115,13 @@ impl TestServer {
 		)
 		.unwrap();
 		self.state.site_urls = Arc::new(urls);
-		self.app = app(&self.state, self.routes.clone());
-		self
+		self.rebuilt()
 	}
 
 	/// Whether search engines may index, off like `serve --noindex`.
 	pub fn indexing(mut self, on: bool) -> Self {
 		self.state.indexing = on;
-		self.app = app(&self.state, self.routes.clone());
-		self
+		self.rebuilt()
 	}
 
 	/// A proxy that may name the client, like `serve --trusted-proxy`.
@@ -136,6 +130,11 @@ impl TestServer {
 		let mut proxies = (*self.state.trusted_proxies).clone();
 		proxies.push(proxy.parse().unwrap());
 		self.state.trusted_proxies = Arc::new(proxies);
+		self.rebuilt()
+	}
+
+	/// With the app built again after a change of the state or routes.
+	fn rebuilt(mut self) -> Self {
 		self.app = app(&self.state, self.routes.clone());
 		self
 	}
@@ -186,12 +185,8 @@ impl TestServer {
 	/// A logged in user with a role, `None` is an admin. The password is
 	/// `password`.
 	pub fn user(&self, role: Option<&str>) -> Client {
-		let n = self.users.fetch_add(1, Ordering::Relaxed);
-		let email = format!("{}{n}@test.ch", role.unwrap_or("admin"));
 		let conn = self.state.db.conn();
-		let user_id =
-			crate::users::create(&conn, &email, "", password_hash(), role, "")
-				.unwrap();
+		let user_id = self.new_user(&conn, role);
 		let token = crate::auth::new_session(&conn, user_id).unwrap().token;
 		Client {
 			app: self.app.clone(),
@@ -214,15 +209,19 @@ impl TestServer {
 	/// A user with a role (`None` is an admin) logged in on the website,
 	/// like [`TestServer::user`] in the studio; see [`TestServer::visitor`].
 	pub fn site_user(&self, role: Option<&str>) -> Client {
-		let n = self.users.fetch_add(1, Ordering::Relaxed);
-		let email = format!("{}{n}@test.ch", role.unwrap_or("admin"));
 		let conn = self.state.db.conn();
-		let user_id =
-			crate::users::create(&conn, &email, "", password_hash(), role, "")
-				.unwrap();
+		let user_id = self.new_user(&conn, role);
 		let token =
 			crate::auth::new_site_session(&conn, user_id).unwrap().token;
 		self.visitor(Some(&token))
+	}
+
+	/// A new user with a role and the password `password`.
+	fn new_user(&self, conn: &rusqlite::Connection, role: Option<&str>) -> i64 {
+		let n = self.users.fetch_add(1, Ordering::Relaxed);
+		let email = format!("{}{n}@test.ch", role.unwrap_or("admin"));
+		crate::users::create(conn, &email, "", password_hash(), role, "")
+			.unwrap()
 	}
 
 	/// The mails sent so far: a test server keeps them.
