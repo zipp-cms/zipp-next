@@ -30,9 +30,7 @@ pub(super) async fn upload(
 	mut multipart: Multipart,
 ) -> Result<Json<Vec<Asset>>> {
 	// the folder is there, before a file is stored
-	if let Some(f) = params.folder {
-		check_folder(&state.db.conn(), Some(f))?;
-	}
+	check_folder(&state.db.conn(), params.folder)?;
 	let mut assets = vec![];
 	while let Some(field) = multipart
 		.next_field()
