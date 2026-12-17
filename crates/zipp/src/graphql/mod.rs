@@ -156,6 +156,11 @@ pub(crate) const USER_FIELDS: &[&str] = &["id", "name", "slug", "url", "uri"];
 /// Put before asset urls.
 struct PublicUrl(String);
 
+/// A field of an object built as a value, see [`value_field`].
+fn value_object_field(name: &'static str, ty: TypeRef) -> GqlField {
+	GqlField::new(name, ty, move |ctx| value_field(ctx, name))
+}
+
 use crate::SiteUrls;
 
 /// Who asks, set per request.
@@ -330,29 +335,25 @@ pub(crate) fn build(
 		.register(link_object())
 		.register(nav_item_object())
 		.register(rich_text_object())
-		.register(Object::new("Html").field(GqlField::new(
+		.register(Object::new("Html").field(value_object_field(
 			"html",
 			TypeRef::named_nn(TypeRef::STRING),
-			|ctx| value_field(ctx, "html"),
 		)))
-		.register(Object::new("Buttons").field(GqlField::new(
+		.register(Object::new("Buttons").field(value_object_field(
 			"buttons",
 			TypeRef::named_nn_list_nn("Link"),
-			|ctx| value_field(ctx, "buttons"),
 		)))
 		.register(chunk_union(&schema))
 		.register(search_hit_object())
 		.register(
 			Object::new("Markdown")
-				.field(GqlField::new(
+				.field(value_object_field(
 					"markdown",
 					TypeRef::named_nn(TypeRef::STRING),
-					|ctx| value_field(ctx, "markdown"),
 				))
-				.field(GqlField::new(
+				.field(value_object_field(
 					"html",
 					TypeRef::named_nn(TypeRef::STRING),
-					|ctx| value_field(ctx, "html"),
 				)),
 		)
 		.register(button_group_option())

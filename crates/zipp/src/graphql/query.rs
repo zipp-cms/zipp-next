@@ -148,11 +148,7 @@ pub(super) fn sites_field(name: &str) -> GqlField {
 }
 
 pub(super) fn site_object() -> Object {
-	let field = |name: &'static str, ty: &'static str| {
-		GqlField::new(name, TypeRef::named_nn(ty), move |ctx| {
-			value_field(ctx, name)
-		})
-	};
+	let field = |name, ty| value_object_field(name, TypeRef::named_nn(ty));
 	Object::new("Site")
 		.field(field("id", TypeRef::INT))
 		.field(field("baseUrl", TypeRef::STRING))
