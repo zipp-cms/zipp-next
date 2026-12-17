@@ -11,6 +11,9 @@
   preview, also `javascript:` urls a frontend could run as a link of
   the website: it is null now unless it is a web url or a path, like
   the url of a link field.
+- The canonical url of the SEO field in a draft reached GraphQL
+  unchecked in a preview (`canonical`, `og:url`, its link): it is the
+  entry's url now unless it is a web url, like a save allows.
 
 ### Studio
 

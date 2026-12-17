@@ -6,6 +6,7 @@ use serde_json::{Value, json};
 use zipp::SiteUrls;
 use zipp::axum::body::{Body, to_bytes};
 use zipp::axum::http::{Request, header};
+use zipp::drafts::api::PreviewReq;
 use zipp::drafts::{SiteDoc, put_draft};
 use zipp::entries::save;
 use zipp::error::Error;
@@ -183,6 +184,37 @@ async fn seo_like_the_craft_plugin() {
 	)
 	.await;
 	assert_eq!(data["entry"]["seo"]["robots"], "noindex, nofollow");
+}
+
+#[tokio::test]
+async fn a_preview_shows_only_web_urls_as_canonical() {
+	let urls = SiteUrls::from([("de".to_string(), "https://x.ch".to_string())]);
+	let ts = TestServer::new(schema()).site_urls(urls);
+	let id = {
+		let conn = ts.state.db.conn();
+		let s = &ts.state.schema;
+		let page = input("pages", "page", "About", json!({}));
+		let id = save(&conn, s, None, page, None).unwrap().id;
+		// a draft isn't checked like a save
+		let mut draft = SiteDoc::new(
+			"page",
+			"About us",
+			"about",
+			json!({ "seo": { "canonicalUrl": "javascript:alert(1)" } }),
+		);
+		draft.published = true;
+		put_draft(&conn, s, id, "de", draft, None, None).unwrap();
+		id
+	};
+	let token = ts.admin().call(&PreviewReq { id }).await.unwrap().token;
+
+	let q = r#"{ entry(section: "pages") { seoJson } }"#;
+	let path = format!("/api/graphql?token={token}");
+	let body = json!({ "query": q });
+	let resp = post(&ts.anonymous(), &path, body, "test-token").await;
+	let seo = &resp["data"]["entry"]["seoJson"];
+	assert_eq!(seo["title"], "About us | Deutsch", "{resp}");
+	assert_eq!(seo["canonical"], "https://x.ch/about");
 }
 
 /// A request of GraphQL's api as JSON, the answer as JSON.
