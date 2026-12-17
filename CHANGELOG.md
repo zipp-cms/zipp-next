@@ -7,6 +7,8 @@
 - Ctrl+S on a user's page saves like its button: not while it saves
   or without a change, and with the required fields checked; pressed
   twice it could create a new user twice.
+- A dropped folder whose name starts or ends with a space uploads its
+  files into it, no longer to the top of the library.
 
 ## 0.3.0 (2026-11-14)
 
