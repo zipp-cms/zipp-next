@@ -176,8 +176,8 @@ pub(crate) fn get_revision(
 
 /// Puts an old revision into the draft. Sites that the revision doesn't
 /// know yet keep their live content. `base` like [`put_draft`]'s: the
-/// draft of someone else isn't replaced unseen; `None` back like its
-/// too, the revision is the live content.
+/// draft of someone else isn't replaced unseen; `None` back like
+/// `put_draft`'s when the revision is the live content.
 pub(crate) fn restore(
 	conn: &Connection,
 	schema: &Schema,

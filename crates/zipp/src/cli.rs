@@ -31,8 +31,9 @@ pub(super) struct ServeArgs {
 	/// Where uploaded files go
 	#[arg(long, env = "ZIPP_FILES", default_value = "files")]
 	pub(super) files: PathBuf,
-	/// Put before asset urls in GraphQL, e.g. `https://cms.example.com`
-	/// when the frontend runs on another domain
+	/// Where the cms is, e.g. `https://cms.example.com`: put before asset
+	/// urls in GraphQL when the frontend runs on another domain, and
+	/// before the links in mails
 	#[arg(long, env = "ZIPP_PUBLIC_URL", default_value = "")]
 	pub(super) public_url: String,
 	/// The url of a site for crelte and `url` in GraphQL:

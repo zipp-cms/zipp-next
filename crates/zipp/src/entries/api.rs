@@ -6,7 +6,7 @@ use super::{Author, Choices, Entry, EntryInput, EntryRef};
 use crate::request;
 
 /// Entries of a [`Query`](crate::entries::query::Query): its params as pairs,
-/// like `section=events&order=title&field.city=Bern`.
+/// like `section=events&order=title&f.city=Bern`.
 #[derive(Debug, Default, Serialize, Deserialize)]
 #[serde(from = "Vec<(String, String)>")]
 pub struct ListReq(pub Vec<(String, String)>);

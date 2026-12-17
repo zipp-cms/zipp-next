@@ -467,10 +467,9 @@ impl Schema {
 				return Err("only fields of entries can be indexed".into());
 			}
 			if self.index_kind(&field.kind).is_none() {
-				return Err(
-					"only text, email, number, boolean and dropdowns can be indexed"
-						.into(),
-				);
+				return Err("only text, email, date, number, boolean, \
+					dropdown, button group and scalar fields can be indexed"
+					.into());
 			}
 		}
 

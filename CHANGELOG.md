@@ -41,6 +41,9 @@
 
 - `Seo::default()` is `Seo::new()`: it had a sitemap page size of 0,
   which divided by zero in the sitemap.
+- Errors that say what is wrong: `serve --site-url` of a site that
+  doesn't exist, a field that can't be indexed (it named only some of
+  the kinds that can).
 
 ## 0.3.0 (2026-11-14)
 

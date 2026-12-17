@@ -187,7 +187,7 @@ fn check_dir(dir: &Path) -> std::result::Result<(), String> {
 		Ok(())
 	} else {
 		Err(format!(
-			"--agent-dir {}: no project there (no cms/ or AGENT.md)",
+			"ZIPP_AGENT_DIR {}: no project there (no cms/ or AGENT.md)",
 			dir.display()
 		))
 	}

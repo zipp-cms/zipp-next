@@ -98,8 +98,8 @@ pub struct LinkResp {
 
 request!(PasswordLinkReq, POST "/users/{id}/password-link" => LinkResp);
 
-/// A link that logs in as the user, for admins and users who aren't
-/// admins; it works once, in any browser.
+/// A link that logs in as the user, for admins, of a user who isn't an
+/// admin and has the studio; it works once, in any browser.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct LoginAsLinkReq {
 	pub id: i64,
