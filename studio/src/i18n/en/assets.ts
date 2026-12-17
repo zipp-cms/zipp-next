@@ -71,6 +71,7 @@ export default {
 	'assets.rotateRight': 'Rotate right',
 	'assets.flipH': 'Flip horizontally',
 	'assets.flipV': 'Flip vertically',
+	'assets.cantShow': "The browser can't show this image",
 	'assets.resetTitle': 'Back to the uploaded image',
 	'assets.reset': 'Reset',
 	'assets.ratio': 'Ratio',

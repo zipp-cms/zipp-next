@@ -74,6 +74,7 @@ export default {
 	'assets.rotateRight': 'Nach rechts drehen',
 	'assets.flipH': 'Horizontal spiegeln',
 	'assets.flipV': 'Vertikal spiegeln',
+	'assets.cantShow': 'Der Browser kann dieses Bild nicht anzeigen',
 	'assets.resetTitle': 'Zurück zum hochgeladenen Bild',
 	'assets.reset': 'Zurücksetzen',
 	'assets.ratio': 'Seitenverhältnis',
