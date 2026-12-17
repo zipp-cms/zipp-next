@@ -121,8 +121,8 @@ async fn list(
 	members.check_section(&req.section)?;
 	let auth = Authed::of_site_user(&user);
 	// all of the section only for who sees it all, not just their own
-	if req.all && !auth.can(&state.schema, &req.section, Access::View) {
-		return Err(Error::Forbidden);
+	if req.all {
+		auth.check(&state.schema, &req.section, Access::View)?;
 	}
 	let mut params = vec![
 		("section".to_string(), req.section),
