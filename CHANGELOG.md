@@ -24,6 +24,8 @@
 - The agent's chat reads on after any number of dropped streams while
   events come, it gave up after 120 drops in a run; when it gives up
   it says the answer ended early instead of "reconnect".
+- The image editor says when the browser can't show an image (a
+  broken file) instead of loading forever.
 
 ## 0.3.0 (2026-11-14)
 

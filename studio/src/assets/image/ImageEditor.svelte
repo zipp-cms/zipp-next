@@ -63,6 +63,12 @@
 					URL.revokeObjectURL(i.src);
 					if (!stale) img = i;
 				};
+				// the server reads its size, the browser may still fail
+				// on a broken file
+				i.onerror = () => {
+					URL.revokeObjectURL(i.src);
+					if (!stale) error = t('assets.cantShow');
+				};
 				i.src = URL.createObjectURL(blob);
 			},
 			(e: Error) => {
