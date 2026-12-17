@@ -23,6 +23,15 @@ pub enum Target {
 	},
 }
 
+impl Target {
+	pub(crate) fn kind(&self) -> LinkKind {
+		match self {
+			Self::Entries { .. } => LinkKind::Entry,
+			Self::Assets { .. } => LinkKind::Asset,
+		}
+	}
+}
+
 /// All relations to entries and assets, also those inside blocks.
 pub(crate) fn relations(
 	schema: &Schema,
@@ -31,6 +40,20 @@ pub(crate) fn relations(
 ) -> Vec<RelationRef> {
 	let mut out = vec![];
 	collect_relations(schema, comp, fields, "", &mut out);
+	out
+}
+
+/// The entries and assets that field values link to.
+pub(crate) fn links_of(
+	schema: &Schema,
+	comp: &Component,
+	fields: &Value,
+) -> Vec<(LinkKind, i64)> {
+	let mut out = vec![];
+	for rel in relations(schema, comp, fields) {
+		let kind = rel.target.kind();
+		out.extend(rel.ids.into_iter().map(|id| (kind, id)));
+	}
 	out
 }
 
