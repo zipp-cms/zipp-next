@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Security
+
+- A login with the email of an invited user who has no password yet
+  answered at once, unknown emails and wrong passwords only after
+  bcrypt: the time told which emails were invited. It takes as long now.
+
 ### Studio
 
 - Ctrl+S on a user's page saves like its button: not while it saves
