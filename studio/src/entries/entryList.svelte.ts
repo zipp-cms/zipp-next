@@ -1,3 +1,4 @@
+import { titleOf } from '../core/format';
 import { placeIn, type Drop } from 'zipp-ui/sortable';
 import { Busy } from '../core/busy.svelte';
 import { Latest } from '../core/latest.svelte';
@@ -96,8 +97,8 @@ export class EntryListState {
 		const below = await this.#countBelow(e);
 		if (below === undefined) return;
 		const question = below
-			? t('entries.confirmTrashBelow', { title: e.title, n: below })
-			: t('entries.confirmTrash', { title: e.title });
+			? t('entries.confirmTrashBelow', { title: titleOf(e), n: below })
+			: t('entries.confirmTrash', { title: titleOf(e) });
 		if (!confirm(question)) return;
 		await this.action.run(async () => {
 			await deleteEntry(e.id);

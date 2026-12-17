@@ -1,3 +1,4 @@
+import { titleOf } from '../../core/format';
 import type { Link, LinkKind, Schema } from '../../core/schema';
 import { hasPages, sectionOf } from '../../core/schema';
 import type { Refs } from '../../entries/api';
@@ -82,7 +83,7 @@ export function linkSummary(
 		};
 	if (link.type === 'entry') {
 		const ref = typeof link.value === 'number' ? refs[link.value] : null;
-		const target = ref?.title ?? `#${link.value}`;
+		const target = ref ? titleOf(ref) : `#${link.value}`;
 		const section = ref ? (sectionOf(schema, ref.section)?.name ?? '') : '';
 		const sub = [label ? `→ ${target}` : '', section, anchor];
 		return {
@@ -143,7 +144,10 @@ export function linkInput(type: LinkKind): {
 /** Where a link goes, short: the entry's title, a url's host. */
 export function linkTarget(link: Link, refs: Refs): string {
 	const entry = linkedId(link, 'entry');
-	if (entry !== null) return refs[entry]?.title ?? `#${entry}`;
+	if (entry !== null) {
+		const ref = refs[entry];
+		return ref ? titleOf(ref) : `#${entry}`;
+	}
 	if (link.type === 'url') {
 		try {
 			return new URL(String(link.value)).host || String(link.value);

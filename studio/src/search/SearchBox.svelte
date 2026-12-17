@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { titleOf } from '../core/format';
 	import { onDestroy, tick } from 'svelte';
 	import { layer, trapTab } from 'zipp-ui/layers';
 	import Icon from 'zipp-ui/Icon.svelte';
@@ -141,7 +142,7 @@
 								<span class="text">
 									<span class="title">
 										<span class="truncate">
-											{@render marked(hit.entry.title)}
+											{@render marked(titleOf(hit.entry))}
 										</span>
 										{#if !hit.entry.published}
 											<span class="badge draft">

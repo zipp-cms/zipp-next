@@ -51,6 +51,7 @@
 	import { SitePreview } from '../preview.svelte';
 	import { previewToken } from '../drafts';
 	import { t } from '../../i18n/index.svelte';
+	import { titleOf } from '../../core/format';
 
 	let {
 		schema,
@@ -206,7 +207,7 @@
 	onDestroy(session.onRenewed(() => ed.saver.retry()));
 
 	async function remove() {
-		if (!confirm(t('entries.confirmTrash', { title: ed.title }))) return;
+		if (!confirm(t('entries.confirmTrash', { title: titleOf(ed) }))) return;
 		if (!(await ed.remove())) return;
 		if (onclose) onclose();
 		else go(sectionPath(ed.sec));
