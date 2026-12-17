@@ -4,8 +4,8 @@ use axum::{Json, Router};
 
 use super::api::*;
 use super::links::{
-	self, get_link, link_mail, link_url, login_as_session, new_link,
-	reset_target, take_link,
+	self, german_mail, get_link, link_mail, link_url, login_as_session,
+	new_link, reset_target, take_link,
 };
 use super::sessions::{end_site_session, new_site_session};
 use super::site::{bearer, new_site_link, site_link_mail, site_url};
@@ -118,23 +118,24 @@ async fn forgot_route(
 /// mail, the answer is the same either way.
 fn send_reset(state: AppState, email: &str, site: Option<&str>) -> Result<()> {
 	let conn = state.db.conn();
-	let Some((id, email)) = reset_target(&conn, email)? else {
+	let Some((id, email, language)) = reset_target(&conn, email)? else {
 		return Ok(());
 	};
 	let kind = links::Kind::Reset;
+	let german = german_mail(&state.schema, &language);
 	let role = role_of(&conn, id)?;
 	let mail = if studio_role(&state.schema, role.as_deref()) {
 		if state.public_url.is_empty() {
 			return Ok(());
 		}
 		let (url, _) = new_link(&conn, &state.public_url, id, kind, None)?;
-		link_mail(&state.public_url, kind, &email, &url, None)
+		link_mail(&state.public_url, kind, &email, &url, None, german)
 	} else {
 		let Ok(site) = site_url(&state.schema, &state.site_urls, site) else {
 			return Ok(());
 		};
 		let (url, _) = new_site_link(&conn, &site, id, kind, None)?;
-		site_link_mail(&site, kind, &email, &url, None)
+		site_link_mail(&site, kind, &email, &url, None, german)
 	};
 	drop(conn);
 	// in the background: the answer takes as long for unknown emails

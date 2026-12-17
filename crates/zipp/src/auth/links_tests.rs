@@ -27,6 +27,38 @@ async fn mails(ts: &TestServer) -> Vec<crate::mail::Mail> {
 }
 
 #[tokio::test]
+async fn link_mails_speak_the_user_s_language() {
+	let ts = TestServer::new(site_with_roles());
+	{
+		let conn = ts.state.db.conn();
+		add_user(&conn, "a@x.ch", "password1", None).unwrap();
+		add_user(&conn, "b@x.ch", "password1", None).unwrap();
+		conn.execute(
+			"UPDATE users SET language = 'en' WHERE email = 'b@x.ch'",
+			[],
+		)
+		.unwrap();
+	}
+
+	// without a choice the language of the primary site, German
+	for email in ["a@x.ch", "b@x.ch"] {
+		ts.anonymous()
+			.call(&ForgotReq {
+				email: email.into(),
+			})
+			.await
+			.unwrap();
+	}
+	let mut sent = mails(&ts).await;
+	sent.sort_by(|a, b| a.to.cmp(&b.to));
+	assert_eq!(sent[0].subject, "Ein neues Passwort für zipp.test");
+	assert!(sent[0].text.contains("eine Stunde gültig"));
+	assert!(sent[0].text.contains("fordern Sie einfach einen neuen an"));
+	assert_eq!(sent[1].subject, "A new password for zipp.test");
+	assert!(sent[1].text.contains("just ask for a new one"));
+}
+
+#[tokio::test]
 async fn a_forgotten_password_comes_by_mail() {
 	let ts = TestServer::new(site_with_roles());
 	add_user(&ts.state.db.conn(), "a@x.ch", "password1", None).unwrap();
@@ -190,6 +222,7 @@ async fn an_invited_user_sets_a_password() {
 	assert_eq!(link.kind, links::Kind::Invite);
 	let sent = ts.mails();
 	assert_eq!(sent[0].to, "new@x.ch");
+	assert_eq!(sent[0].subject, "Ihr Konto bei zipp.test");
 	assert!(sent[0].text.contains(&link.url));
 
 	let token = token_in(&link.url);

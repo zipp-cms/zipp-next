@@ -26,6 +26,10 @@ export default {
 	'auth.yourName': 'Your name',
 	'auth.setAndLogIn': 'Set the password and log in',
 	'auth.saveAndLogIn': 'Save and log in',
+	'auth.linkExpired': 'This link has expired',
+	'auth.linkExpiredIntro':
+		'A link for a new password works for an hour, an invite for a week, and each only once. Ask for a new one, it comes by email.',
+	'auth.requestNewLink': 'Request a new link',
 	'auth.linkProblem':
 		'{problem}. Ask for a new one, or an admin for an invite.',
 };

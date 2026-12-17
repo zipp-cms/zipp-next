@@ -128,28 +128,40 @@ pub(crate) fn new_site_link(
 	))
 }
 
-/// The mail of an invite or reset link of the website; `by` the admin
-/// who sent it.
+/// The mail of an invite or reset link of the website, in German or
+/// English (see [`links::german_mail`]); `by` the admin who sent it.
 pub(crate) fn site_link_mail(
 	site_url: &str,
 	kind: Kind,
 	to: &str,
 	url: &str,
 	by: Option<&str>,
+	german: bool,
 ) -> Mail {
-	match kind {
-		Kind::Invite => {
-			let site = site_url
-				.split_once("://")
-				.map_or(site_url, |(_, host)| host);
+	let site = site_url
+		.split_once("://")
+		.map_or(site_url, |(_, host)| host);
+	match (kind, german) {
+		(Kind::Invite, true) => {
+			let who =
+				by.map_or(String::new(), |b| format!("{b} lädt Sie ein. "));
+			let text = format!(
+				"Hallo\n\n{who}Sie haben jetzt ein Konto bei {site}. Wählen \
+				Sie hier Ihr Passwort, der Link ist eine Woche gültig:\n\n{url}\n\n{}",
+				links::EXPIRED_DE
+			);
+			Mail::new(to, &format!("Ihr Konto bei {site}"), &text)
+		}
+		(Kind::Invite, false) => {
 			let who =
 				by.map_or(String::new(), |b| format!("{b} invites you. "));
 			let text = format!(
 				"Hello\n\n{who}You have an account at {site} now. Choose \
-				your password here, the link works for a week:\n\n{url}\n"
+				your password here, the link works for a week:\n\n{url}\n\n{}",
+				links::EXPIRED_EN
 			);
 			Mail::new(to, &format!("Your account at {site}"), &text)
 		}
-		kind => links::link_mail(site_url, kind, to, url, by),
+		(kind, _) => links::link_mail(site_url, kind, to, url, by, german),
 	}
 }

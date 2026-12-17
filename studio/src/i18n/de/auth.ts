@@ -33,6 +33,10 @@ export default {
 	'auth.yourName': 'Ihr Name',
 	'auth.setAndLogIn': 'Passwort festlegen und anmelden',
 	'auth.saveAndLogIn': 'Speichern und anmelden',
+	'auth.linkExpired': 'Dieser Link ist abgelaufen',
+	'auth.linkExpiredIntro':
+		'Ein Link für ein neues Passwort ist eine Stunde gültig, eine Einladung eine Woche, und jeder nur einmal. Fordern Sie einen neuen an, er kommt per E-Mail.',
+	'auth.requestNewLink': 'Neuen Link anfordern',
 	'auth.linkProblem':
 		'{problem}. Fordern Sie einen neuen an oder bitten Sie einen Admin um eine Einladung.',
 } satisfies Texts<typeof en>;
