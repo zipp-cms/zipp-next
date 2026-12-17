@@ -138,6 +138,19 @@ async fn a_new_file_gets_new_urls() {
 		.map(|e| e.unwrap().file_name().into_string().unwrap())
 		.collect();
 	assert_eq!(names, [format!("small-{}-photo.png", c.version)]);
+
+	// caches keep a month only the url of the image as it is now
+	let cache = async |url: &str| {
+		let resp = ts.anonymous().get(url).await;
+		resp.headers()[header::CACHE_CONTROL].clone()
+	};
+	let month = "public, max-age=2592000";
+	assert_eq!(cache(&c.url(Some("small"))).await, month);
+	for old in [a.url(Some("small")), b.url(Some("small"))] {
+		assert_eq!(cache(&old).await, "public, max-age=300", "{old}");
+	}
+	let next = format!("/assets/{}/small/photo.png?v=next", a.id);
+	assert_eq!(cache(&next).await, "public, max-age=300");
 }
 
 #[tokio::test]
@@ -161,8 +174,8 @@ async fn transforms_in_other_formats() {
 	assert_eq!(resp.status(), StatusCode::OK);
 	let h = resp.headers();
 	assert_eq!(h[header::CONTENT_TYPE], "image/webp");
-	// not long in caches, then they ask again with the date
-	assert_eq!(h[header::CACHE_CONTROL], "public, max-age=300");
+	// its url changes with the image, caches keep it a month
+	assert_eq!(h[header::CACHE_CONTROL], "public, max-age=2592000");
 	let modified = h[header::LAST_MODIFIED].clone();
 	let body = Client::bytes(resp).await;
 	let again = Request::get(&url)
@@ -171,6 +184,10 @@ async fn transforms_in_other_formats() {
 		.unwrap();
 	let resp = ts.anonymous().send(again).await;
 	assert_eq!(resp.status(), StatusCode::NOT_MODIFIED);
+	assert_eq!(
+		resp.headers()[header::CACHE_CONTROL],
+		"public, max-age=2592000"
+	);
 	let img = image::load_from_memory_with_format(&body, ImageFormat::WebP)
 		.unwrap()
 		.to_rgba8();
