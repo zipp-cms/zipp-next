@@ -213,7 +213,7 @@
 				<h2>{t('setup.access')}</h2>
 				<Table
 					rows={access}
-					key={a => a.name}
+					key={a => a.handle ?? ''}
 					columns={[t('setup.role'), t('setup.may')]}
 				>
 					{#snippet row(a)}
