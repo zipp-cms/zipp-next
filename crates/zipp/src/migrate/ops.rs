@@ -81,7 +81,7 @@ impl Op {
 		};
 
 		match self {
-			// sites and sections change rows, see apply::apply_migrations
+			// sites and sections change rows, see apply::apply_op
 			Self::AddComponent { .. }
 			| Self::AddSite { .. }
 			| Self::RemoveSite { .. }

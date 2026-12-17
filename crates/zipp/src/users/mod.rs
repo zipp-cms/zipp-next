@@ -101,8 +101,8 @@ pub fn user(conn: &Connection, id: i64) -> Result<User> {
 	Ok(get(conn, id)?.user)
 }
 
-/// What is wrong with an email, language and new password, by field. The
-/// email is another user's, `id` is the user's own (`None` for a new one).
+/// What is wrong with an email, language and new password, by field: an
+/// email of another user than `id` is taken (`None` for a new one).
 pub fn check(
 	conn: &Connection,
 	id: Option<i64>,

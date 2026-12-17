@@ -144,9 +144,9 @@ where it is: "Request a change" in the bar of every Setup page takes a
 text ("I need a subtitle field") with the page it was written on. Admins
 see the requests under Setup → Requests, the open ones first, and tick
 them done; with mails set up (`serve --smtp-url`) each admin gets a mail
-of a new one. The api: `POST /change-requests` for everyone (`page` is a
-path of the studio, `/admin/...`, anything else is refused), `GET` and
-`PUT /change-requests/{id}` (`done`) for admins.
+of a new one. The api: `POST /change-requests` for everyone who may
+see Setup (`page` is a path of the studio, `/admin/...`, anything else
+is refused), `GET` and `PUT /change-requests/{id}` (`done`) for admins.
 
 Admins see each field's handle next to its label, like Craft's "show
 field handles"; the handle links to the field in Setup, the entry type
