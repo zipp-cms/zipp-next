@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { tick, untrack } from 'svelte';
+	import { onDestroy, tick, untrack } from 'svelte';
 	import { type Schema } from '../core/schema';
 	import type { EntryRef } from './api';
 	import Flyout from 'zipp-ui/Flyout.svelte';
@@ -54,6 +54,7 @@
 		onclose: () => onclose(),
 	});
 	untrack(() => picker.load());
+	onDestroy(() => picker.stop());
 
 	let top = $state<HTMLElement>();
 	let list = $state<HTMLElement>();

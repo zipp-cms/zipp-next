@@ -22,7 +22,7 @@
 </script>
 
 <script lang="ts">
-	import { untrack } from 'svelte';
+	import { onDestroy, untrack } from 'svelte';
 	import { t } from '../i18n/index.svelte';
 	import PageTop from 'zipp-ui/PageTop.svelte';
 	import { kinds, type Asset, type Folder } from './api';
@@ -62,6 +62,7 @@
 		() => new AssetsPageState({ folders, top, folder, assets: first }),
 	);
 	const { lib, action } = page;
+	onDestroy(() => lib.stop());
 
 	// files dropped anywhere on the page but on a folder go into the open one
 	const drag = new FileDrag(
