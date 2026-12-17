@@ -33,7 +33,7 @@ async fn create_route(
 	// stored either way, a mail that fails is only logged
 	if state.mail.configured() {
 		for (to, language) in admins {
-			let german = german_mail(&state.schema, &language);
+			let german = german_mail(state.schema.primary_site(), &language);
 			let mail = mail(&to, &created, &state.public_url, german);
 			if let Err(e) = state.mail.send(mail).await {
 				tracing::warn!("the change request mail: {e}");

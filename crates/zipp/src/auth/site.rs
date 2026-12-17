@@ -92,37 +92,26 @@ pub(crate) fn bearer(headers: &HeaderMap) -> Result<Option<&str>> {
 		.ok_or(Error::InvalidSessionToken)
 }
 
-/// The url of the website for its links: of the site `site`, else of the
-/// first site with a url (`serve --site-url`).
-pub(crate) fn site_url(
-	schema: &Schema,
-	urls: &SiteUrls,
-	site: Option<&str>,
-) -> Result<String> {
-	let url = match site {
-		Some(s) => urls.get(s),
-		None => schema.sites.iter().find_map(|s| urls.get(&s.handle)),
-	};
-	url.map(|u| u.trim_end_matches('/').to_string())
-		.ok_or_else(|| {
-			Error::Request(
-				"links of the website need its url: serve --site-url".into(),
-			)
-		})
-}
-
-/// The site whose url [`site_url`] takes: its language is the one of the
-/// mail, a member has none of their own.
-pub(crate) fn site_of<'a>(
+/// The site of the website's links and its url: the site `site`, else
+/// the first site with a url (`serve --site-url`). Its language is the
+/// one of a member's mails, unless they chose one.
+pub(crate) fn site_url<'a>(
 	schema: &'a Schema,
 	urls: &SiteUrls,
 	site: Option<&str>,
-) -> &'a Site {
+) -> Result<(&'a Site, String)> {
+	let has_url = |s: &&Site| urls.contains_key(&s.handle);
 	let found = match site {
-		Some(s) => schema.get_site(s),
-		None => schema.sites.iter().find(|s| urls.get(&s.handle).is_some()),
+		Some(s) => schema.get_site(s).filter(has_url),
+		None => schema.sites.iter().find(has_url),
 	};
-	found.unwrap_or(schema.primary_site())
+	let site = found.ok_or_else(|| {
+		Error::Request(
+			"links of the website need its url: serve --site-url".into(),
+		)
+	})?;
+	let url = urls[&site.handle].trim_end_matches('/').to_string();
+	Ok((site, url))
 }
 
 /// A new invite or reset link of a user to the website's page

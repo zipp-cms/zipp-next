@@ -9,9 +9,9 @@ use super::{
 use crate::AppState;
 use crate::api::{ApiResult, ApiRouter, Req};
 use crate::auth::links::{
-	self, end_password_links, german_mail, german_on, link_mail, new_link,
+	self, end_password_links, german_mail, link_mail, new_link,
 };
-use crate::auth::site::{new_site_link, site_link_mail, site_of, site_url};
+use crate::auth::site::{new_site_link, site_link_mail, site_url};
 use crate::auth::{
 	Admin, Authed, end_sessions, hash_password, password_matches,
 	set_password_hash, studio_role,
@@ -161,7 +161,8 @@ async fn update_route(
 
 	// the old address hears of it, a mail that fails is only logged
 	if new_email && state.mail.configured() {
-		let german = german_mail(&state.schema, &account.user.language);
+		let german =
+			german_mail(state.schema.primary_site(), &account.user.language);
 		let mail = email_mail(&current.user.email, &account.user.email, german);
 		if let Err(e) = state.mail.send(mail).await {
 			tracing::warn!("the mail of a new email: {e}");
@@ -218,7 +219,10 @@ async fn password_link_route(
 		if studio_role(&state.schema, role) {
 			let (url, expires_at) =
 				new_link(&conn, &state.public_url, req.id, kind, by)?;
-			let german = german_mail(&state.schema, &account.user.language);
+			let german = german_mail(
+				state.schema.primary_site(),
+				&account.user.language,
+			);
 			let mail = link_mail(
 				&state.public_url,
 				kind,
@@ -229,13 +233,19 @@ async fn password_link_route(
 			);
 			(kind, url, expires_at, mail)
 		} else {
-			let site = site_url(&state.schema, &state.site_urls, None)?;
-			let asked = site_of(&state.schema, &state.site_urls, None);
-			let german = german_on(asked, &account.user.language);
+			let (site, site_url) =
+				site_url(&state.schema, &state.site_urls, None)?;
+			let german = german_mail(site, &account.user.language);
 			let (url, expires_at) =
-				new_site_link(&conn, &site, req.id, kind, by)?;
-			let mail =
-				site_link_mail(&site, kind, to, &url, Some(&by_name), german);
+				new_site_link(&conn, &site_url, req.id, kind, by)?;
+			let mail = site_link_mail(
+				&site_url,
+				kind,
+				to,
+				&url,
+				Some(&by_name),
+				german,
+			);
 			(kind, url, expires_at, mail)
 		}
 	};
