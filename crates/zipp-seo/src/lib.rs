@@ -23,7 +23,7 @@
 //! from the first place that has one: the entry's SEO field, its entry
 //! type (settings, then code), its section (settings, then code), the
 //! global settings. Every entry gets `seoJson` and `seo` in GraphQL, the
-//! root `seoJson(siteId:)` and `seo(siteId:)`; the website proxies the
+//! root `seoJson` and `seo` (`siteId:` or `site:`); the website proxies the
 //! sitemaps and robots.txt.
 
 use std::collections::BTreeMap;
