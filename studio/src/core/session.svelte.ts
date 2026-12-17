@@ -45,14 +45,12 @@ function unstash() {
 }
 
 /**
- * Who is logged in: the session's token, when it ends and its user. The
- * server renews it when the studio opens and it ends soon, so who uses
- * the studio stays logged in. One instance, `session`; pages get it in
- * `loadProps` too.
+ * Who is logged in: the user of the session, whose token `client.ts`
+ * keeps and sends. The server renews it when the studio opens and it
+ * ends soon, so who uses the studio stays logged in. One instance,
+ * `session`; pages get it in `loadProps` too.
  */
 export class Session {
-	token = $state<string | null>(null);
-	expiresAt = $state<Date | null>(null);
 	user = $state<User | null>(null);
 	/** the admin who is logged in as the user, see `loginAs` */
 	impersonatedBy = $state<string | null>(null);
@@ -184,8 +182,6 @@ export class Session {
 	 * admin's of before.
 	 */
 	invalidate() {
-		this.token = null;
-		this.expiresAt = null;
 		this.user = null;
 		this.impersonatedBy = null;
 		this.expired = false;
@@ -194,8 +190,6 @@ export class Session {
 	}
 
 	private set(auth: Authenticated) {
-		this.token = auth.session.token;
-		this.expiresAt = new Date(auth.session.expiresAt);
 		this.user = auth.user;
 		this.impersonatedBy = auth.session.impersonatedBy;
 	}
