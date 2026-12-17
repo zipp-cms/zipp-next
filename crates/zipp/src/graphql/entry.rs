@@ -433,8 +433,7 @@ pub(super) fn button_group_option() -> Object {
 		("color", TypeRef::named(TypeRef::STRING)),
 		("icon", TypeRef::named(TypeRef::STRING)),
 	] {
-		obj = obj
-			.field(GqlField::new(name, ty, move |ctx| value_field(ctx, name)));
+		obj = obj.field(value_object_field(name, ty));
 	}
 	obj
 }
@@ -451,11 +450,8 @@ pub(super) fn content_objects(
 		if let GraphqlType::Object { name, fields } = t.graphql() {
 			let mut obj = Object::new(name);
 			for (field, scalar) in fields {
-				obj = obj.field(GqlField::new(
-					field,
-					TypeRef::named(scalar_name(scalar)),
-					move |ctx| value_field(ctx, field),
-				));
+				let ty = TypeRef::named(scalar_name(scalar));
+				obj = obj.field(value_object_field(field, ty));
 			}
 			objects.push(obj);
 		}
