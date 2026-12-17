@@ -92,12 +92,22 @@ pub(super) async fn serve_transform(
 				.ok_or(Error::NotFound)?,
 		),
 	};
+	// only the url of the image as it is now: one with an old or a future
+	// `?v=` would keep another image a month under it
+	let current = match asset.version.as_str() {
+		"" => req.uri().query().is_none_or(str::is_empty),
+		v => req.uri().query() == Some(&format!("v={v}")),
+	};
 	let mut resp = transformed(&state, asset, &name, t, format, req).await?;
-	// its url changes with the image (`?v=`): caches keep it a month
-	resp.headers_mut().insert(
-		header::CACHE_CONTROL,
-		"public, max-age=2592000".parse().unwrap(),
-	);
+	let ok =
+		resp.status().is_success() || resp.status() == StatusCode::NOT_MODIFIED;
+	if current && ok {
+		// its url changes with the image: caches keep it a month
+		resp.headers_mut().insert(
+			header::CACHE_CONTROL,
+			header::HeaderValue::from_static("public, max-age=2592000"),
+		);
+	}
 	Ok(resp)
 }
 
@@ -166,6 +176,7 @@ fn transform_path(
 /// there. Images, video, audio and pdf show in the browser, everything
 /// else (svg too) downloads. Caches keep them five minutes, then ask
 /// with the date (`Last-Modified`): one in the trash isn't shown long.
+/// A transform at its current url is kept a month (`serve_transform`).
 pub(super) fn file_headers(mime: &str) -> [(header::HeaderName, String); 5] {
 	let inline = (mime.starts_with("image/") && mime != "image/svg+xml")
 		|| mime.starts_with("video/")

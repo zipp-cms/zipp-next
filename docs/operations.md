@@ -91,10 +91,12 @@ at most 40 megapixels and 65535 pixels on a side, also after the edits
 of the image editor (which refuses more on save). Files are cached for
 five minutes (`Cache-Control: public, max-age=300`), then caches ask
 again with `If-Modified-Since`: a deleted file leaves a CDN soon.
-Transforms (`/assets/{id}/{transform}/…`) are cached for a month: their
-url changes with the image (`?v=` after a replace, an edit or a new
-focal point), so a page never gets an old one. A deleted image's
-transforms stay in a CDN until then; purge it when one must go at once. GraphQL's limits are in docs/graphql.md.
+Transforms (`/assets/{id}/{transform}/…`) are cached for a month at
+the url of the image as it is now: it changes with the image (`?v=`
+after a replace, an edit or a new focal point), so a page never gets an
+old one; any other `?v=` gets five minutes. A deleted image's
+transforms stay in a CDN until then; purge it when one must go at once.
+GraphQL's limits are in docs/graphql.md.
 
 ### Mail
 
