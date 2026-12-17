@@ -351,6 +351,32 @@ async fn a_member_s_mail_speaks_the_site_s_language() {
 	assert_eq!(sent[1].subject, "Ein neues Passwort für x.ch");
 }
 
+#[tokio::test]
+async fn the_admin_s_link_speaks_the_language_of_its_site() {
+	let urls = SiteUrls::from([("en".into(), "https://x.ch/en/".into())]);
+	let ts = TestServer::new(site()).site_urls(urls);
+	let admin = ts.admin();
+	let (m, n) = {
+		let conn = ts.state.db.conn();
+		let create = |email, language| {
+			let role = Some("member");
+			crate::users::create(&conn, email, "", "", role, language).unwrap()
+		};
+		(create("m@x.ch", ""), create("n@x.ch", "de"))
+	};
+
+	// the only site with a url is English, a member's choice still wins
+	for id in [m, n] {
+		admin
+			.call(&PasswordLinkReq { id, send: true })
+			.await
+			.unwrap();
+	}
+	let sent = ts.mails();
+	assert_eq!(sent[0].subject, "Your account at x.ch/en");
+	assert_eq!(sent[1].subject, "Ihr Konto bei x.ch/en");
+}
+
 /// `PUT /site-auth/me` with any JSON, its status and answer.
 async fn put_me(client: &crate::testing::Client, body: Value) -> (u16, Value) {
 	let req = axum::http::Request::put("/site-auth/me")
