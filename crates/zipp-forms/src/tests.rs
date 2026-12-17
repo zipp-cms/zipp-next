@@ -193,6 +193,12 @@ fn mistakes_of_the_code() {
 	let reply = Forms::new()
 		.form(Form::new("f", "F").field(FormField::text("a").reply_to()));
 	assert!(zipp::Plugin::check(&reply, &s).is_err());
+	// the schema puts the plugin's name before it
+	assert_eq!(
+		s.clone().plugin(reply).check().unwrap_err(),
+		"forms: the field f.a replies to an address, it needs to be an \
+		email field"
+	);
 	let honey = Forms::new()
 		.form(Form::new("f", "F").field(FormField::text("website")));
 	assert!(zipp::Plugin::check(&honey, &s).is_err());

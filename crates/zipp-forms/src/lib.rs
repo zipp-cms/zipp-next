@@ -218,29 +218,29 @@ impl Plugin for Forms {
 		for form in &self.forms {
 			let h = &form.handle;
 			if !handles.insert(h) {
-				return Err(format!("forms: the form {h} is there twice"));
+				return Err(format!("the form {h} is there twice"));
 			}
 			if form.fields.is_empty() {
-				return Err(format!("forms: the form {h} has no fields"));
+				return Err(format!("the form {h} has no fields"));
 			}
 			let mut fields = BTreeSet::new();
 			for f in &form.fields {
 				if !fields.insert(&f.handle) || f.handle == form.honeypot {
 					return Err(format!(
-						"forms: {h} has the field {} twice (or as the honeypot)",
+						"the form {h} has the field {} twice (or as the honeypot)",
 						f.handle
 					));
 				}
 				if f.reply_to && f.kind != FormFieldKind::Email {
 					return Err(format!(
-						"forms: {h}.{} replies to an address, it needs to be \
+						"the field {h}.{} replies to an address, it needs to be \
 						an email field",
 						f.handle
 					));
 				}
 			}
 			if form.fields.iter().filter(|f| f.reply_to).count() > 1 {
-				return Err(format!("forms: {h} replies to two fields"));
+				return Err(format!("the form {h} replies to two fields"));
 			}
 		}
 		Ok(())
