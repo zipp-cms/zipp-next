@@ -930,6 +930,16 @@ impl Field {
 	}
 }
 
+/// The text with its first letter in uppercase, `eventDate` is
+/// `EventDate`.
+pub(crate) fn upper_first(s: &str) -> String {
+	let mut chars = s.chars();
+	match chars.next() {
+		Some(c) => c.to_uppercase().chain(chars).collect(),
+		None => String::new(),
+	}
+}
+
 /// A label for a handle: `eventDate` becomes `Event date`, `first_name`
 /// `First name`.
 pub fn humanize(handle: &str) -> String {
