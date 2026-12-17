@@ -133,6 +133,7 @@ export class Chat {
 		let failures = 0;
 		const onEvent = (n: number, ev: AgentEvent) => {
 			next = n + 1;
+			failures = 0;
 			if (ev.kind === 'text') {
 				this.lines.push({ who: 'ai', text: ev.text });
 			} else if (ev.kind === 'step') {
@@ -166,6 +167,7 @@ export class Chat {
 				// only a dropped stream is read again, an error of the api
 				// or leaving the page is the end
 				if (e instanceof ApiError || this.abort.signal.aborted) throw e;
+				// two minutes of tries without an event
 				if (++failures > 120) throw e;
 				await new Promise(r => setTimeout(r, 1000));
 			}

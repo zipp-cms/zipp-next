@@ -21,6 +21,9 @@
 - A text, email or url cell of a table that was typed in and cleared
   is empty again, it kept an empty text: the row didn't count as
   empty and the entry showed a change.
+- The agent's chat reads on after any number of dropped streams while
+  events come, it gave up after 120 drops in a run; when it gives up
+  it says the answer ended early instead of "reconnect".
 
 ## 0.3.0 (2026-11-14)
 
