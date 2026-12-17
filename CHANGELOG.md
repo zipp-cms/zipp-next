@@ -37,6 +37,11 @@
 - The image editor says when the browser can't show an image (a
   broken file) instead of loading forever.
 
+### Fixes
+
+- `Seo::default()` is `Seo::new()`: it had a sitemap page size of 0,
+  which divided by zero in the sitemap.
+
 ## 0.3.0 (2026-11-14)
 
 New entries that save themselves and required fields only to publish,

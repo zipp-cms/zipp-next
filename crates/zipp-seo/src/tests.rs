@@ -99,6 +99,13 @@ fn settings_override_the_code_per_section_and_type() {
 }
 
 #[test]
+fn default_is_new() {
+	// a page size of 0 would divide by zero in the sitemap
+	assert_eq!(Seo::default(), Seo::new());
+	assert_eq!(Seo::default().sitemap_page_size, 2000);
+}
+
+#[test]
 fn sitemaps_take_only_the_origins_of_the_sites() {
 	use crate::sitemap::frontend_of;
 	let urls = zipp::SiteUrls::from([

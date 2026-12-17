@@ -96,7 +96,7 @@ const DAYS: &[&str] = &[
 ];
 
 /// The SEO of a site, added with `Schema::plugin(Seo::new())`.
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Seo {
 	/// by section handle
 	pub sections: BTreeMap<String, SeoDefaults>,
@@ -139,12 +139,19 @@ impl Default for SeoDefaults {
 	}
 }
 
+impl Default for Seo {
+	fn default() -> Self {
+		Self {
+			sections: BTreeMap::new(),
+			types: BTreeMap::new(),
+			sitemap_page_size: 2000,
+		}
+	}
+}
+
 impl Seo {
 	pub fn new() -> Self {
-		Self {
-			sitemap_page_size: 2000,
-			..Default::default()
-		}
+		Self::default()
 	}
 
 	/// The plugin of a schema. What calls it only runs with the plugin on.
