@@ -213,8 +213,20 @@ pub fn set_role(conn: &Connection, id: i64, role: Option<&str>) -> Result<()> {
 }
 
 /// The mail to the old address after a user changed their email: who
-/// took over a session can't do it unseen.
-pub fn email_mail(old: &str, new: &str) -> crate::mail::Mail {
+/// took over a session can't do it unseen. In German or English, see
+/// [`german_mail`](crate::auth::links::german_mail).
+pub fn email_mail(old: &str, new: &str, german: bool) -> crate::mail::Mail {
+	if german {
+		let text = format!(
+			"Die E-Mail-Adresse Ihres Kontos wurde zu {new} geändert.\n\n\
+			Waren Sie das nicht, melden Sie es sofort einem Admin der Website."
+		);
+		return crate::mail::Mail::new(
+			old,
+			"Ihre E-Mail-Adresse wurde geändert",
+			&text,
+		);
+	}
 	let text = format!(
 		"The email of your account was changed to {new}.\n\n\
 		If that wasn't you, tell an admin of the site right away."

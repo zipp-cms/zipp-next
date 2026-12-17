@@ -122,6 +122,7 @@ async fn users_change_their_own_account() {
 	let mails = ts.mails();
 	assert_eq!(mails.len(), 1);
 	assert_eq!(mails[0].to, me.email);
+	assert_eq!(mails[0].subject, "Ihre E-Mail-Adresse wurde geändert");
 	assert!(mails[0].text.contains("eddie@x.ch"));
 	let me = editor.call(&SessionReq {}).await.unwrap().user;
 	change.email = me.email.clone();

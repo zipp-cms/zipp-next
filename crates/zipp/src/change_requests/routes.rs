@@ -6,6 +6,7 @@ use super::api::*;
 use super::*;
 use crate::AppState;
 use crate::api::{ApiResult, ApiRouter, Req};
+use crate::auth::links::german_mail;
 use crate::auth::{Admin, SetupAccess};
 
 async fn list_route(
@@ -31,8 +32,9 @@ async fn create_route(
 
 	// stored either way, a mail that fails is only logged
 	if state.mail.configured() {
-		for to in admins {
-			let mail = mail(&to, &created, &state.public_url);
+		for (to, language) in admins {
+			let german = german_mail(&state.schema, &language);
+			let mail = mail(&to, &created, &state.public_url, german);
 			if let Err(e) = state.mail.send(mail).await {
 				tracing::warn!("the change request mail: {e}");
 			}
