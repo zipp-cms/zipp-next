@@ -92,7 +92,13 @@ pub(super) async fn serve_transform(
 				.ok_or(Error::NotFound)?,
 		),
 	};
-	transformed(&state, asset, &name, t, format, req).await
+	let mut resp = transformed(&state, asset, &name, t, format, req).await?;
+	// its url changes with the image (`?v=`): caches keep it a month
+	resp.headers_mut().insert(
+		header::CACHE_CONTROL,
+		"public, max-age=2592000".parse().unwrap(),
+	);
+	Ok(resp)
 }
 
 /// A transform of an image, generated on the first request, in `format`

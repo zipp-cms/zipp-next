@@ -161,8 +161,8 @@ async fn transforms_in_other_formats() {
 	assert_eq!(resp.status(), StatusCode::OK);
 	let h = resp.headers();
 	assert_eq!(h[header::CONTENT_TYPE], "image/webp");
-	// not long in caches, then they ask again with the date
-	assert_eq!(h[header::CACHE_CONTROL], "public, max-age=300");
+	// its url changes with the image, caches keep it a month
+	assert_eq!(h[header::CACHE_CONTROL], "public, max-age=2592000");
 	let modified = h[header::LAST_MODIFIED].clone();
 	let body = Client::bytes(resp).await;
 	let again = Request::get(&url)
