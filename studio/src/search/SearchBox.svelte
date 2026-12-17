@@ -120,7 +120,7 @@
 					{s.loading ? t('search.searching') : t('ui.nothingFound')}
 				</p>
 			{/if}
-			{#each s.groups as g (g.name)}
+			{#each s.groups as g (g.key)}
 				<!-- a listbox has only groups and options, the group is named -->
 				<div role="group" aria-label={g.name}>
 					<div class="name overline" aria-hidden="true">{g.name}</div>
