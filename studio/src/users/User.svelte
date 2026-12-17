@@ -56,6 +56,8 @@
 	onDestroy(guardLeave(() => form.changed));
 	const admin = $derived(isAdmin(schema));
 	const isNew = $derived(form.account === null);
+	const canSave = $derived(!form.busy && (isNew || form.changed));
+	let formEl = $state<HTMLFormElement>();
 	const title = $derived(
 		form.account ? displayName(form.account) : t('users.new'),
 	);
@@ -108,7 +110,8 @@
 	function onkeydown(e: KeyboardEvent) {
 		if ((e.metaKey || e.ctrlKey) && e.key === 's') {
 			e.preventDefault();
-			save();
+			// like the button: its checks, the form's required fields
+			if (canSave) formEl?.requestSubmit();
 		}
 	}
 </script>
@@ -147,11 +150,7 @@
 				<Icon name="delete" />
 			</button>
 		{/if}
-		<button
-			class="primary"
-			form="account"
-			disabled={form.busy || (!isNew && !form.changed)}
-		>
+		<button class="primary" form="account" disabled={!canSave}>
 			{isNew ? t('common.create') : t('common.save')}
 		</button>
 	{/snippet}
@@ -162,7 +161,7 @@
 {/if}
 
 <div class="with-aside">
-	<form id="account" class="cards" onsubmit={save}>
+	<form id="account" class="cards" onsubmit={save} bind:this={formEl}>
 		<div class="card">
 			<h2>{t('users.account')}</h2>
 			<label class="stacked">
