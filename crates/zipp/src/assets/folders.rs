@@ -21,14 +21,16 @@ pub(crate) struct Folder {
 	pub assets: i64,
 }
 
+/// The columns of a folder `f` for [`from_row`].
+const COLUMNS: &str = "id, parent_id, name,
+	(SELECT COUNT(*) FROM assets a
+		WHERE a.folder_id = f.id AND a.deleted_at IS NULL)";
+
 /// All folders, by name; the studio makes the tree.
 pub(crate) fn folders(conn: &Connection) -> Result<Vec<Folder>> {
-	let mut stmt = conn.prepare(
-		"SELECT id, parent_id, name,
-			(SELECT COUNT(*) FROM assets a
-				WHERE a.folder_id = f.id AND a.deleted_at IS NULL)
-		FROM asset_folders f ORDER BY name COLLATE NOCASE",
-	)?;
+	let mut stmt = conn.prepare(&format!(
+		"SELECT {COLUMNS} FROM asset_folders f ORDER BY name COLLATE NOCASE"
+	))?;
 	let all = stmt
 		.query_map([], from_row)?
 		.collect::<rusqlite::Result<_>>()?;
@@ -48,10 +50,7 @@ pub(crate) fn top_count(conn: &Connection) -> Result<i64> {
 
 pub(crate) fn folder(conn: &Connection, id: i64) -> Result<Folder> {
 	conn.query_row(
-		"SELECT id, parent_id, name,
-			(SELECT COUNT(*) FROM assets a
-				WHERE a.folder_id = f.id AND a.deleted_at IS NULL)
-		FROM asset_folders f WHERE id = ?1",
+		&format!("SELECT {COLUMNS} FROM asset_folders f WHERE id = ?1"),
 		[id],
 		from_row,
 	)

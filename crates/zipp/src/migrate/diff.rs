@@ -32,8 +32,7 @@ pub(crate) fn diff(
 				to,
 			} => {
 				let has = |s: &Schema, f: &str| {
-					s.get(component)
-						.is_some_and(|c| c.fields.iter().any(|x| x.handle == f))
+					s.get(component).is_some_and(|c| c.field(f).is_some())
 				};
 				if !has(&cur, from) || !has(new, to) {
 					return Err(format!(
@@ -77,7 +76,7 @@ pub(crate) fn diff(
 		let component = comp.handle.clone();
 
 		for f in &old_comp.fields {
-			if !comp.fields.iter().any(|n| n.handle == f.handle) {
+			if comp.field(&f.handle).is_none() {
 				let op = Op::RemoveField {
 					component: component.clone(),
 					field: f.handle.clone(),
