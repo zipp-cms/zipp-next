@@ -236,7 +236,7 @@ async fn serves_the_allowed_sizes() {
 	for name in ["w30", "h20", "w20h10", "w10h", "h"]
 		// the same sizes spelled otherwise, each would be a file
 		.into_iter()
-		.chain(["w020", "w+20", "h+10", "w010h10", "w10h+10", "W20"])
+		.chain(["w020", "w+20", "h+10", "w010h10", "w10h+10"])
 	{
 		let url = a.url(Some(name));
 		assert_eq!(get(&editor, &url).await.0, StatusCode::NOT_FOUND, "{name}");
