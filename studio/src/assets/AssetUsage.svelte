@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { titleOf } from '../core/format';
 	import type { AssetUsage } from './api';
 	import { sectionName, type Schema } from '../core/schema';
 	import { entryPath } from '../core/paths';
@@ -33,7 +34,7 @@
 							else e.preventDefault();
 						}}
 					>
-						{u.title}
+						{titleOf(u)}
 					</a>
 					<span class="note">
 						{sectionName(schema, u.section)} · {u.sites

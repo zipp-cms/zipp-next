@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { titleOf } from '../../core/format';
 	import type { Asset } from '../../assets/api';
 	import type { Link, LinkKind, Schema } from '../../core/schema';
 	import type { EntryRef, Refs } from '../../entries/api';
@@ -124,7 +125,7 @@
 						onclick={() => (pickingEntry = true)}
 					>
 						<EntryState {entry} />
-						<span class="truncate">{entry.title}</span>
+						<span class="truncate">{titleOf(entry)}</span>
 						<span class="note">
 							{sectionOf(schema, entry.section)?.name ?? ''}
 						</span>
