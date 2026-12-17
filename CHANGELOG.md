@@ -12,6 +12,8 @@
 - An entry without a title shows as Untitled everywhere: in links,
   the search, the trash, an asset's usage, Setup and the questions
   before it goes to the trash, which had an empty name.
+- The SEO card on a section's Setup page shows when two of its entry
+  types have the same name, it failed to render.
 
 ## 0.3.0 (2026-11-14)
 
