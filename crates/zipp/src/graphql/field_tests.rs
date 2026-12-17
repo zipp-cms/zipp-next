@@ -419,7 +419,16 @@ async fn checkboxes_tables_and_navigations() {
 			"links": [{ "label": "Docs", "url": "https://d.ch" }, { "label": " " }],
 			"cycles": ["2", "1", "2"],
 		});
-		save(&conn, &s, None, input("menus", "menu", "M", fields), None)
+		let menu =
+			save(&conn, &s, None, input("menus", "menu", "M", fields), None)
+				.unwrap();
+		// a draft isn't checked, a preview shows it
+		let draft = serde_json::from_value(json!({
+			"title": "M", "slug": "m", "published": true,
+			"fields": { "links": [{ "label": "X", "url": "javascript:x" }] },
+		}))
+		.unwrap();
+		crate::drafts::put_draft(&conn, &s, menu.id, "de", draft, None, None)
 			.unwrap();
 
 		// mistakes: too deep, a url that isn't one, an unknown option
@@ -458,6 +467,24 @@ async fn checkboxes_tables_and_navigations() {
 			"links": [{ "label": "Docs", "url": "https://d.ch" }],
 			"cycles": ["2", "1"],
 		})
+	);
+
+	// its url that isn't one is none, the website doesn't run it
+	let preview = crate::drafts::Preview::All(vec!["menus".into()]);
+	let viewer = Viewer {
+		preview: Some(preview),
+		..super::tests::viewer(true)
+	};
+	let q = r#"{ entry(section: "menus") { ... on menu_Entry {
+		links { label url } } } }"#;
+	let resp = gql
+		.execute(async_graphql::Request::new(q).data(viewer))
+		.await;
+	assert!(resp.errors.is_empty(), "{:?}", resp.errors);
+	let data = resp.data.into_json().unwrap();
+	assert_eq!(
+		data["entry"]["links"],
+		json!([{ "label": "X", "url": null }])
 	);
 }
 
