@@ -2,14 +2,13 @@ import { Editor } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import { Placeholder } from '@tiptap/extensions';
 import {
-	defaults,
 	type FieldOf,
 	type Link,
 	type Schema,
 	type Style,
 } from '../../core/schema';
 import type { Refs } from '../../entries/api';
-import { newBlockId } from '../blocks.svelte';
+import { newBlock } from '../blocks.svelte';
 import {
 	Block,
 	BlockStyles,
@@ -168,12 +167,8 @@ export function insertButton(editor: Editor) {
 
 /** A new block, with the defaults of its fields. */
 export function insertBlock(editor: Editor, schema: Schema, type: string) {
-	const fields = defaults(schema, type);
 	chain(editor)
-		.insertContent({
-			type: 'embed',
-			attrs: { id: newBlockId(), type, fields },
-		})
+		.insertContent({ type: 'embed', attrs: newBlock(schema, type) })
 		.run();
 }
 

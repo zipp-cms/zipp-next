@@ -14,12 +14,12 @@
 		blockMissing,
 		blockSummary,
 		focus,
-		newBlockId,
-		withNewIds,
+		copyBlock,
+		newBlock,
 	} from './blocks.svelte';
 	import { rememberOpen, wasOpen } from './opened';
 	import { inserted, isFull, removed, rowKeys } from '../core/list';
-	import { componentOf, defaults } from '../core/schema';
+	import { componentOf } from '../core/schema';
 	import SchemaIcon from '../core/SchemaIcon.svelte';
 	import { t } from '../i18n/index.svelte';
 
@@ -77,12 +77,10 @@
 	}
 
 	const add = (type: string, at = blocks.length) =>
-		insert({ id: newBlockId(), type, fields: defaults(schema, type) }, at);
+		insert(newBlock(schema, type), at);
 
 	function duplicate(i: number) {
-		const copy: Block = $state.snapshot(blocks[i]);
-		withNewIds(schema, copy);
-		insert(copy, i + 1);
+		insert(copyBlock(schema, blocks[i]), i + 1);
 	}
 
 	/** Off and on again; on is no key, like blocks that never were off. */
