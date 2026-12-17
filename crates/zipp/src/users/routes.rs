@@ -161,7 +161,8 @@ async fn update_route(
 
 	// the old address hears of it, a mail that fails is only logged
 	if new_email && state.mail.configured() {
-		let mail = email_mail(&current.user.email, &account.user.email);
+		let german = german_mail(&state.schema, &account.user.language);
+		let mail = email_mail(&current.user.email, &account.user.email, german);
 		if let Err(e) = state.mail.send(mail).await {
 			tracing::warn!("the mail of a new email: {e}");
 		}

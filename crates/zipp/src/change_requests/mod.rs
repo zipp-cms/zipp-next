@@ -109,19 +109,32 @@ pub fn set_done(conn: &Connection, id: i64, done: bool) -> Result<()> {
 	Ok(())
 }
 
-/// The emails of the admins, they get a mail of each request.
-pub fn admin_emails(conn: &Connection) -> Result<Vec<String>> {
+/// The emails of the admins with their language, they get a mail of
+/// each request.
+pub fn admin_emails(conn: &Connection) -> Result<Vec<(String, String)>> {
 	let mut stmt = conn.prepare(
-		"SELECT email FROM users WHERE role IS NULL AND password_hash != ''",
+		"SELECT email, language FROM users
+		WHERE role IS NULL AND password_hash != ''",
 	)?;
 	let emails = stmt
-		.query_map([], |r| r.get(0))?
+		.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
 		.collect::<rusqlite::Result<_>>()?;
 	Ok(emails)
 }
 
-/// The mail to an admin about a request, `url` the studio's.
-pub fn mail(to: &str, r: &ChangeRequest, url: &str) -> Mail {
+/// The mail to an admin about a request, `url` the studio's, in German
+/// or English (see [`german_mail`](crate::auth::links::german_mail)).
+pub fn mail(to: &str, r: &ChangeRequest, url: &str, german: bool) -> Mail {
+	if german {
+		let who = r.user.as_deref().unwrap_or("Jemand");
+		let text = format!(
+			"{who} bittet um eine Änderung an {} ({url}{}):\n\n{}\n\n\
+			Alle Anfragen: {url}/admin/setup/requests",
+			r.context, r.page, r.text
+		);
+		let subject = format!("Eine Änderungsanfrage: {}", r.context);
+		return Mail::new(to, &subject, &text);
+	}
 	let who = r.user.as_deref().unwrap_or("Someone");
 	let text = format!(
 		"{who} asks for a change on {} ({url}{}):\n\n{}\n\n\

@@ -26,11 +26,14 @@ async fn anyone_requests_a_change() {
 	assert!(created.user.unwrap().starts_with("author"));
 	assert!(!created.done);
 
-	// the admin gets a mail of it
+	// the admin gets a mail of it, German like the site: no language chosen
 	let mails = ts.mails();
 	assert_eq!(mails.len(), 1);
 	assert!(mails[0].to.starts_with("admin"));
-	assert!(mails[0].subject.contains("Entry types › Page"));
+	assert_eq!(
+		mails[0].subject,
+		"Eine Änderungsanfrage: Entry types › Page"
+	);
 	assert!(mails[0].text.contains("I need a subtitle field"));
 
 	admin.call(&page_request("A video block")).await.unwrap();
