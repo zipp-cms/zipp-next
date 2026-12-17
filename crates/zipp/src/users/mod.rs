@@ -218,7 +218,7 @@ pub fn set_role(conn: &Connection, id: i64, role: Option<&str>) -> Result<()> {
 pub fn email_mail(old: &str, new: &str, german: bool) -> crate::mail::Mail {
 	if german {
 		let text = format!(
-			"Die E-Mail-Adresse Ihres Kontos wurde zu {new} geändert.\n\n\
+			"Die E-Mail-Adresse Ihres Kontos wurde in {new} geändert.\n\n\
 			Waren Sie das nicht, melden Sie es sofort einem Admin der Website."
 		);
 		return crate::mail::Mail::new(
