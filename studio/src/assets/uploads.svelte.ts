@@ -63,7 +63,7 @@ class Uploads {
 		const queue = [...items];
 		const next = async () => {
 			for (let item; (item = queue.shift());) {
-				const into = dirs.get(item.dir.join('/')) ?? null;
+				const into = dirs.get(dirPath(item.dir)) ?? null;
 				let sent = 0;
 				const send = () =>
 					uploadAsset(item.file, into, !!item.unzip, s => {
@@ -141,6 +141,14 @@ export function readDrop(data: DataTransfer, then: (items: Upload[]) => void) {
 }
 
 /**
+ * The key of a `dir` in `makeFolders`' map: the server trims names, a
+ * name with spaces around is the same folder.
+ */
+function dirPath(dir: string[]): string {
+	return dir.map(n => n.trim()).join('/');
+}
+
+/**
  * The folders of the files' `dir`s below `folder`, the missing ones
  * made: their ids by the path, `''` is `folder` itself.
  */
@@ -149,13 +157,12 @@ async function makeFolders(
 	folder: number | null,
 ): Promise<Map<string, number | null>> {
 	const ids = new Map<string, number | null>([['', folder]]);
-	const paths = [...new Set(items.map(i => i.dir.join('/')))].filter(p => p);
+	const paths = [...new Set(items.map(i => dirPath(i.dir)))].filter(p => p);
 	if (!paths.length) return ids;
 
 	let { folders } = await listFolders();
 	for (const path of paths) {
-		// the server trims names, a name with spaces around is the same
-		const parts = path.split('/').map(n => n.trim());
+		const parts = path.split('/');
 		for (let i = 1; i <= parts.length; i++) {
 			const here = parts.slice(0, i).join('/');
 			if (ids.has(here)) continue;
