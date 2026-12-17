@@ -125,11 +125,7 @@ pub(crate) struct OwnOnly {
 impl OwnOnly {
 	/// The condition on the entries `e` and its params.
 	pub(crate) fn sql(&self) -> (String, Vec<Value>) {
-		let mut values: Vec<Value> = self
-			.sections
-			.iter()
-			.map(|s| Value::Text(s.clone()))
-			.collect();
+		let mut values = texts(&self.sections);
 		values.push(Value::Integer(self.author));
 		let sql = format!(
 			"(e.section NOT IN ({}) OR e.author_id = ?)",
