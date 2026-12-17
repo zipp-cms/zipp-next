@@ -263,14 +263,10 @@ impl Schema {
 	}
 
 	fn check_roles(&self) -> Result<(), String> {
-		for r in &self.roles {
-			check_handle(&r.handle)?;
-		}
-		let twice = self.roles.iter().find(|r| r.handle == "admin");
-		if let Some(r) =
-			twice.or(first_twice(&self.roles, |a, b| a.handle == b.handle))
-		{
-			return Err(format!("role {} exists twice", r.handle));
+		check_handles(&self.roles, |r| &r.handle, "role")?;
+		// the admin is there without a role
+		if self.roles.iter().any(|r| r.handle == "admin") {
+			return Err("role admin exists twice".into());
 		}
 		for r in &self.roles {
 			if let Some(s) = r
@@ -310,15 +306,12 @@ impl Schema {
 	}
 
 	fn check_docs(&self) -> Result<(), String> {
-		for d in &self.docs {
-			check_handle(&d.handle)?;
-		}
-		let twice = self
+		check_handles(&self.docs, |d| &d.handle, "doc")?;
+		// a doc goes into the nav like a section, not with its name
+		if let Some(d) = self
 			.docs
 			.iter()
-			.find(|d| self.get_section(&d.handle).is_some());
-		if let Some(d) =
-			twice.or(first_twice(&self.docs, |a, b| a.handle == b.handle))
+			.find(|d| self.get_section(&d.handle).is_some())
 		{
 			return Err(format!("doc {} exists twice", d.handle));
 		}
