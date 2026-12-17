@@ -40,7 +40,8 @@ site and its plugins), `craft` (`import-craft`, the import of a Craft
 site).
 
 Plugins: [zipp-seo](https://crates.io/crates/zipp-seo),
-[zipp-forms](https://crates.io/crates/zipp-forms).
+[zipp-forms](https://crates.io/crates/zipp-forms),
+[zipp-members](https://crates.io/crates/zipp-members).
 
 The [documentation](https://github.com/zipp-cms/zipp-next/blob/main/docs/README.md) explains the content model, editing,
 GraphQL, SEO, extending and running a site.
