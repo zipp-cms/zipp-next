@@ -56,6 +56,7 @@
 	onDestroy(guardLeave(() => form.changed));
 	const admin = $derived(isAdmin(schema));
 	const isNew = $derived(form.account === null);
+	let formEl = $state<HTMLFormElement>();
 	const title = $derived(
 		form.account ? displayName(form.account) : t('users.new'),
 	);
@@ -108,7 +109,8 @@
 	function onkeydown(e: KeyboardEvent) {
 		if ((e.metaKey || e.ctrlKey) && e.key === 's') {
 			e.preventDefault();
-			save();
+			// like the button: its checks, the form's required fields
+			if (!form.busy && (isNew || form.changed)) formEl?.requestSubmit();
 		}
 	}
 </script>
@@ -162,7 +164,7 @@
 {/if}
 
 <div class="with-aside">
-	<form id="account" class="cards" onsubmit={save}>
+	<form id="account" class="cards" onsubmit={save} bind:this={formEl}>
 		<div class="card">
 			<h2>{t('users.account')}</h2>
 			<label class="stacked">

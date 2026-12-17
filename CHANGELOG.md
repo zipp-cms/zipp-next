@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Studio
+
+- Ctrl+S on a user's page saves like its button: not while it saves
+  or without a change, and with the required fields checked; pressed
+  twice it could create a new user twice.
+
 ## 0.3.0 (2026-11-14)
 
 New entries that save themselves and required fields only to publish,
