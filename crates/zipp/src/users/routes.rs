@@ -9,9 +9,9 @@ use super::{
 use crate::AppState;
 use crate::api::{ApiResult, ApiRouter, Req};
 use crate::auth::links::{
-	self, end_password_links, german_mail, link_mail, new_link,
+	self, end_password_links, german_mail, german_on, link_mail, new_link,
 };
-use crate::auth::site::{new_site_link, site_link_mail, site_url};
+use crate::auth::site::{new_site_link, site_link_mail, site_of, site_url};
 use crate::auth::{
 	Admin, Authed, end_sessions, hash_password, password_matches,
 	set_password_hash, studio_role,
@@ -213,12 +213,12 @@ async fn password_link_route(
 		};
 		let to = &account.user.email;
 		let by = Some(auth.user_id);
-		let german = german_mail(&state.schema, &account.user.language);
 		// a member without the studio sets it on the website
 		let role = account.user.role.as_deref();
 		if studio_role(&state.schema, role) {
 			let (url, expires_at) =
 				new_link(&conn, &state.public_url, req.id, kind, by)?;
+			let german = german_mail(&state.schema, &account.user.language);
 			let mail = link_mail(
 				&state.public_url,
 				kind,
@@ -230,6 +230,8 @@ async fn password_link_route(
 			(kind, url, expires_at, mail)
 		} else {
 			let site = site_url(&state.schema, &state.site_urls, None)?;
+			let asked = site_of(&state.schema, &state.site_urls, None);
+			let german = german_on(asked, &account.user.language);
 			let (url, expires_at) =
 				new_site_link(&conn, &site, req.id, kind, by)?;
 			let mail =

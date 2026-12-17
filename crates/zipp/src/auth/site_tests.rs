@@ -321,6 +321,36 @@ async fn a_reset_link_leads_where_the_user_logs_in() {
 	assert!(sent[1].text.contains("http://zipp.test/admin/password/"));
 }
 
+#[tokio::test]
+async fn a_member_s_mail_speaks_the_site_s_language() {
+	let urls = SiteUrls::from([
+		("de".to_string(), "https://x.ch/".to_string()),
+		("en".to_string(), "https://x.ch/en/".to_string()),
+	]);
+	let ts = TestServer::new(site()).site_urls(urls);
+	add(&ts, "m@x.ch", Some("member"));
+	add(&ts, "n@x.ch", Some("member"));
+	let anon = ts.visitor(None);
+
+	// asked on the English site: English, on the primary one German
+	for (email, site) in [("m@x.ch", Some("en")), ("n@x.ch", None)] {
+		let reset = SiteResetReq {
+			email: email.into(),
+			site: site.map(String::from),
+		};
+		anon.call(&reset).await.unwrap();
+	}
+	let mut sent = mails(&ts).await;
+	sent.sort_by(|a, b| a.to.cmp(&b.to));
+	assert_eq!(sent[0].subject, "A new password for x.ch/en");
+	assert!(
+		sent[0]
+			.text
+			.contains("https://x.ch/en/reset-password?token=")
+	);
+	assert_eq!(sent[1].subject, "Ein neues Passwort für x.ch");
+}
+
 /// `PUT /site-auth/me` with any JSON, its status and answer.
 async fn put_me(client: &crate::testing::Client, body: Value) -> (u16, Value) {
 	let req = axum::http::Request::put("/site-auth/me")
