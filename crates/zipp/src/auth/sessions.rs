@@ -133,6 +133,9 @@ pub(crate) async fn login(
 		)
 		.optional()?;
 
+	// an invited user has no password yet: as long as an unknown email,
+	// bcrypt fails at once on an empty hash
+	let user = user.filter(|(_, hash)| !hash.is_empty());
 	let known = user.is_some();
 	let (user_id, hash) = user.unwrap_or_else(|| {
 		let dummy = DUMMY_HASH
