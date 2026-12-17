@@ -591,8 +591,12 @@ fn table_cell(column: &crate::schema::Column) -> GqlField {
 					return link.as_ref().map(link_value).transpose();
 				}
 				ColumnKind::Link { .. } => return Ok(None),
+				// drafts aren't checked yet, what reaches a preview is
+				ColumnKind::Url => match v.as_str() {
+					Some(s) if crate::content::safe_url(s) => GqlValue::from(s),
+					_ => return Ok(None),
+				},
 				ColumnKind::Text
-				| ColumnKind::Url
 				| ColumnKind::Email
 				| ColumnKind::Date
 				| ColumnKind::Dropdown { .. } => match v.as_str() {

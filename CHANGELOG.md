@@ -7,6 +7,10 @@
 - A login with the email of an invited user who has no password yet
   answered at once, unknown emails and wrong passwords only after
   bcrypt: the time told which emails were invited. It takes as long now.
+- A url column of a table in a draft reached GraphQL unchecked in a
+  preview, also `javascript:` urls a frontend could run as a link of
+  the website: it is null now unless it is a web url or a path, like
+  the url of a link field.
 
 ### Studio
 
