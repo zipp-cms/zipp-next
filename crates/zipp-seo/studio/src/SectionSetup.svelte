@@ -10,11 +10,14 @@
 	const tx = texts();
 
 	const rows = $derived.by(() => {
-		const out = [{ name: tx.section, d: data.sections[section.handle] }];
+		// keyed by handle, two types can have the same name
+		const out = [
+			{ key: '', name: tx.section, d: data.sections[section.handle] },
+		];
 		for (const t of section.types) {
 			if (!data.types[t]) continue;
 			const name = schema.components.find(c => c.handle === t)?.name;
-			out.push({ name: name ?? t, d: data.types[t] });
+			out.push({ key: t, name: name ?? t, d: data.types[t] });
 		}
 		return out;
 	});
@@ -29,7 +32,7 @@
 		<h2>SEO</h2>
 		<Table
 			{rows}
-			key={r => r.name}
+			key={r => r.key}
 			columns={[
 				'',
 				tx.title,
