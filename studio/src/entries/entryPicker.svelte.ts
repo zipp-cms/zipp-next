@@ -127,6 +127,12 @@ export class EntryPickerState {
 		);
 	}
 
+	/** Drops the searches under way, when the picker closes. */
+	stop() {
+		this.finder.stop();
+		this.more.stop();
+	}
+
 	/** The first part of each section, it opens at a chosen one. */
 	async load() {
 		try {
