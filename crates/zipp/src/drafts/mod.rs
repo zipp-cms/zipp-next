@@ -22,7 +22,9 @@ use serde_json::Value;
 
 use crate::AppState;
 use crate::assets::linkable_by;
-use crate::content::{FieldError, drop_links, follow, validate_fields};
+use crate::content::{
+	FieldError, drop_links, follow, links_of, validate_fields,
+};
 use crate::db::{DAY_MS, marks, now};
 use crate::entries::{
 	Dates, Entry, EntryInput, check_live, get_entry, links_only_own, slug_of,
@@ -113,37 +115,25 @@ pub(crate) fn draft_refs(
 	draft: &Draft,
 	site: &str,
 ) -> Result<BTreeMap<i64, crate::entries::EntryRef>> {
-	let mut ids = vec![];
-	for doc in draft.doc.values() {
-		let Some(comp) = schema.entry_type(&doc.ty) else {
-			continue;
-		};
-		for r in crate::content::relations(schema, comp, &doc.fields) {
-			if let crate::content::Target::Entries { .. } = r.target {
-				ids.extend(r.ids);
-			}
-		}
-	}
+	let mut ids = link_ids(schema, draft.doc.values(), LinkKind::Entry);
 	ids.sort_unstable();
 	ids.dedup();
 	crate::entries::refs_of(conn, &ids, site)
 }
 
-/// The assets that docs link to.
-fn asset_ids<'a>(
+/// The entries or the assets that docs link to.
+fn link_ids<'a>(
 	schema: &Schema,
 	docs: impl Iterator<Item = &'a SiteDoc>,
+	kind: LinkKind,
 ) -> Vec<i64> {
 	let mut ids = vec![];
 	for doc in docs {
 		let Some(comp) = schema.entry_type(&doc.ty) else {
 			continue;
 		};
-		for r in crate::content::relations(schema, comp, &doc.fields) {
-			if let crate::content::Target::Assets { .. } = r.target {
-				ids.extend(r.ids);
-			}
-		}
+		let links = links_of(schema, comp, &doc.fields).into_iter();
+		ids.extend(links.filter(|(k, _)| *k == kind).map(|(_, id)| id));
 	}
 	ids
 }
@@ -332,13 +322,15 @@ pub fn put_draft(
 
 	let live = live_doc(conn, id)?;
 	let drafted = current.iter().flat_map(|d| d.doc.values());
-	let kept = asset_ids(schema, live.values().chain(drafted));
+	let docs = live.values().chain(drafted);
+	let kept = link_ids(schema, docs, LinkKind::Asset);
 	let user = crate::auth::user_of(conn, user_id)?;
 	if let Some(u) =
 		links_only_own(user.as_ref(), schema, Some(&entry.section), "")
 	{
 		let mut gone = vec![];
-		for id in asset_ids(schema, [&content].into_iter()) {
+		let links = link_ids(schema, [&content].into_iter(), LinkKind::Asset);
+		for id in links {
 			if !kept.contains(&id) && !linkable_by(conn, schema, u, id)? {
 				gone.push(id);
 			}

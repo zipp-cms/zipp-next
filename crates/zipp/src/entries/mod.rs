@@ -22,7 +22,7 @@ use crate::drafts::{keep_live, record_revision};
 use crate::entries::query::{OwnOnly, Query};
 use crate::error::{Error, Result};
 use crate::schema::Access;
-use crate::schema::{Component, LinkKind, Schema, Section, SectionKind};
+use crate::schema::{LinkKind, Schema, Section, SectionKind};
 use crate::{AppState, ChangeKind};
 
 pub mod api;
