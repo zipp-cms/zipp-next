@@ -18,6 +18,9 @@
   or of the files' group (Assets, Dateien); it broke on them.
 - The outline of the blocks in the editor's sidebar leaves out blocks
   fields that a condition hides.
+- A text, email or url cell of a table that was typed in and cleared
+  is empty again, it kept an empty text: the row didn't count as
+  empty and the entry showed a change.
 
 ## 0.3.0 (2026-11-14)
 
