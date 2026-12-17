@@ -9,6 +9,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 
 use super::Session;
+use crate::Schema;
 use crate::db::{DAY_MS, HOUR_MS, MINUTE_MS, now, random_token, token_hash};
 use crate::error::{Error, Result};
 use crate::mail::Mail;
@@ -122,18 +123,19 @@ pub(crate) fn gone() -> Error {
 const FORGOT_EVERY_MS: i64 = 2 * MINUTE_MS;
 
 /// The user of an email who may get a reset link: none asked for one in
-/// the last minutes. Its id and email.
+/// the last minutes. Its id, email and language.
 pub(crate) fn reset_target(
 	conn: &Connection,
 	email: &str,
-) -> Result<Option<(i64, String)>> {
+) -> Result<Option<(i64, String, String)>> {
 	Ok(conn
 		.query_row(
-			"SELECT id, email FROM users WHERE email = ?1 AND NOT EXISTS (
+			"SELECT id, email, language FROM users WHERE email = ?1
+			AND NOT EXISTS (
 				SELECT 1 FROM user_links WHERE user_id = users.id
 				AND kind = 'reset' AND created_at > ?2)",
 			params![email.trim(), now() - FORGOT_EVERY_MS],
-			|r| Ok((r.get(0)?, r.get(1)?)),
+			|r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
 		)
 		.optional()?)
 }
@@ -238,36 +240,76 @@ pub(crate) fn link_url(
 	Ok(format!("{public_url}{}", kind.path(token)))
 }
 
-/// The mail of an invite or reset link; `by` the admin who sent it.
+/// Whether a user's mails are German: the language they chose in the
+/// studio, else German when the primary site is, else English.
+pub(crate) fn german_mail(schema: &Schema, language: &str) -> bool {
+	match language {
+		"" => schema.primary_site().language.starts_with("de"),
+		language => language == "de",
+	}
+}
+
+/// The mail of an invite or reset link, in German or English (see
+/// [`german_mail`]); `by` the admin who sent it.
 pub(crate) fn link_mail(
 	public_url: &str,
 	kind: Kind,
 	to: &str,
 	url: &str,
 	by: Option<&str>,
+	german: bool,
 ) -> Mail {
 	let site = public_url
 		.split_once("://")
 		.map_or(public_url, |(_, host)| host);
-	match kind {
-		Kind::Invite => {
+	match (kind, german) {
+		(Kind::Invite, true) => {
+			let who =
+				by.map_or(String::new(), |b| format!("{b} lädt Sie ein. "));
+			let text = format!(
+				"Hallo\n\n{who}Sie haben jetzt ein Konto im Studio von \
+				{site}. Wählen Sie hier Ihr Passwort, der Link ist eine \
+				Woche gültig:\n\n{url}\n\n{}",
+				EXPIRED_DE
+			);
+			Mail::new(to, &format!("Ihr Konto bei {site}"), &text)
+		}
+		(Kind::Invite, false) => {
 			let who =
 				by.map_or(String::new(), |b| format!("{b} invites you. "));
 			let text = format!(
 				"Hello\n\n{who}You have an account in the studio of {site} \
 				now. Choose your password here, the link works for a \
-				week:\n\n{url}\n"
+				week:\n\n{url}\n\n{}",
+				EXPIRED_EN
 			);
 			Mail::new(to, &format!("Your account at {site}"), &text)
 		}
-		_ => {
+		(_, true) => {
+			let text = format!(
+				"Hallo\n\nJemand hat ein neues Passwort für Ihr Konto bei \
+				{site} angefordert. Wählen Sie es hier, der Link ist eine \
+				Stunde gültig:\n\n{url}\n\n{}\n\nWaren Sie das nicht, \
+				ignorieren Sie diese E-Mail: Ihr Passwort bleibt.\n",
+				EXPIRED_DE.trim_end()
+			);
+			Mail::new(to, &format!("Ein neues Passwort für {site}"), &text)
+		}
+		(_, false) => {
 			let text = format!(
 				"Hello\n\nSomeone asked for a new password of your account \
 				at {site}. Choose one here, the link works for an \
-				hour:\n\n{url}\n\nIf it wasn't you, ignore this mail: \
-				your password stays.\n"
+				hour:\n\n{url}\n\n{}\n\nIf it wasn't you, ignore this \
+				mail: your password stays.\n",
+				EXPIRED_EN.trim_end()
 			);
 			Mail::new(to, &format!("A new password for {site}"), &text)
 		}
 	}
 }
+
+/// What to do when the link of a mail is too old.
+pub(crate) const EXPIRED_DE: &str =
+	"Ist der Link abgelaufen, fordern Sie einfach einen neuen an.\n";
+pub(crate) const EXPIRED_EN: &str =
+	"If the link has expired, just ask for a new one.\n";

@@ -270,6 +270,8 @@ async fn members_are_invited_to_the_website() {
 	assert_eq!(sent.len(), 1);
 	assert!(sent[0].text.contains(&link.url));
 	assert!(!sent[0].text.contains("studio"));
+	assert_eq!(sent[0].subject, "Ihr Konto bei x.ch");
+	assert!(sent[0].text.contains("fordern Sie einfach einen neuen an"));
 	let token = token_in(&link.url);
 
 	// the studio's page doesn't set it

@@ -4,13 +4,17 @@
 	/** Anyone with the link, it is the key. */
 	export const isPublic = true;
 
-	/** What the link is for; used or expired, the page says so. */
+	/**
+	 * What the link is for; used or expired (the server answers 400), the
+	 * page asks for a new one, another problem it shows.
+	 */
 	export async function loadProps(props: { token: string }) {
 		try {
 			const link = await getLink(props.token);
 			return { link, problem: '' };
 		} catch (e: any) {
-			return { link: null, problem: e.message as string };
+			const gone = e.status === 400;
+			return { link: null, problem: gone ? '' : (e.message as string) };
 		}
 	}
 </script>
@@ -99,15 +103,21 @@
 	{:else}
 		<div>
 			<div class="intro">
-				<h1>{t('auth.linkBroken')}</h1>
+				<h1>
+					{problem ? t('auth.linkBroken') : t('auth.linkExpired')}
+				</h1>
 				<p class="muted">
-					{t('auth.linkProblem', { problem })}
+					{problem
+						? t('auth.linkProblem', { problem })
+						: t('auth.linkExpiredIntro')}
 				</p>
 			</div>
+			<a class="light primary submit" href="/admin/forgot">
+				{t('auth.requestNewLink')}
+				<Icon name="arrow-right" />
+			</a>
 			<p class="note">
-				<a href="/admin/forgot">{t('common.newPassword')}</a>
-				·
-				<a href="/admin/login">{t('auth.logIn')}</a>
+				<a href="/admin/login">{t('auth.backToLogin')}</a>
 			</p>
 		</div>
 	{/if}
