@@ -234,8 +234,8 @@ pub fn email_mail(old: &str, new: &str, german: bool) -> crate::mail::Mail {
 	crate::mail::Mail::new(old, "Your email was changed", &text)
 }
 
+/// Deletes a user, their sessions and links go with them.
 pub fn delete(conn: &Connection, id: i64) -> Result<()> {
-	conn.execute("DELETE FROM sessions WHERE user_id = ?1", [id])?;
 	match conn.execute("DELETE FROM users WHERE id = ?1", [id])? {
 		0 => Err(Error::NotFound),
 		_ => Ok(()),
