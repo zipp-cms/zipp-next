@@ -14,6 +14,9 @@
 - The canonical url of the SEO field in a draft reached GraphQL
   unchecked in a preview (`canonical`, `og:url`, its link): it is the
   entry's url now unless it is a web url, like a save allows.
+- GraphQL's `assets(search: ...)` took any number of words, each one
+  more condition on every file: a token could keep the database busy.
+  It takes the first five like the search.
 
 ### Studio
 
