@@ -9,6 +9,8 @@
 
 	$effect(() => {
 		if (before < loading) {
+			// a load that ended a moment ago doesn't reset this one
+			clearTimeout(hide);
 			progress = 0.8;
 			visible = true;
 		} else if (before !== 0 && loading === 0) {
