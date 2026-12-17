@@ -14,6 +14,8 @@
   before it goes to the trash, which had an empty name.
 - The SEO card on a section's Setup page shows when two of its entry
   types have the same name, it failed to render.
+- The search shows its results when a section has the name of another
+  or of the files' group (Assets, Dateien); it broke on them.
 
 ## 0.3.0 (2026-11-14)
 
