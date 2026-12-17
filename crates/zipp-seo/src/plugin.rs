@@ -52,6 +52,9 @@ impl Plugin for Seo {
 	}
 
 	fn check(&self, schema: &Schema) -> Result<(), String> {
+		if self.sitemap_page_size == 0 {
+			return Err("sitemap_page_size must be at least 1".into());
+		}
 		for s in self.sections.keys() {
 			if schema.get_section(s).is_none() {
 				return Err(format!("unknown section {s}"));

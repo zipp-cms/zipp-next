@@ -232,6 +232,18 @@ fn checks_what_the_site_sets_up() {
 		.finish();
 	let e = wrong.check().unwrap_err();
 	assert!(e.contains("seo: unknown section nope"), "{e}");
+
+	let mut seo = Seo::new();
+	seo.sitemap_page_size = 0;
+	let e = Schema::new()
+		.site("de", "Deutsch", "de-CH")
+		.section(Section::channel("events", ["event"]).uri("events/{slug}"))
+		.entry("event", "Event", [])
+		.plugin(seo)
+		.finish()
+		.check()
+		.unwrap_err();
+	assert!(e.contains("sitemap_page_size must be at least 1"), "{e}");
 	assert!(site().plugin_of::<Seo>().is_some());
 }
 
