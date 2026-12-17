@@ -64,7 +64,7 @@ fn list_of(
 	q.folders = folders;
 	q.kinds = kinds_of(ctx)?;
 	if let Some(s) = arg(ctx, "search") {
-		q.words = s.string()?.split_whitespace().map(Into::into).collect();
+		q.words = crate::search::words(s.string()?);
 	}
 	if let Some(o) = arg(ctx, "orderBy") {
 		q.order_by = Some(o.string()?.into());
