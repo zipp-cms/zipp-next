@@ -139,10 +139,7 @@ fn hoist_groups(parent: &str, fields: &mut [Field], out: &mut Vec<Component>) {
 		let Some(mut inner) = f.inline.take() else {
 			continue;
 		};
-		let mut chars = f.handle.chars();
-		let first = chars.next().map(|c| c.to_ascii_uppercase());
-		let handle =
-			format!("{parent}{}{}", first.unwrap_or_default(), chars.as_str());
+		let handle = format!("{parent}{}", upper_first(&f.handle));
 		f.kind = FieldKind::Group {
 			component: handle.clone(),
 		};

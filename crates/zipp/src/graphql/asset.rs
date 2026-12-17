@@ -1,4 +1,5 @@
 use super::*;
+use crate::schema::upper_first;
 
 /// An asset as the parent of its fields, with the site of the content
 /// it is in for the relations of its asset fields.
@@ -264,10 +265,5 @@ pub(super) fn asset_size(
 /// Like Craft's title of an asset: `piano-night.jpg` is `Piano night`.
 pub(super) fn title_of(filename: &str) -> String {
 	let stem = filename.rsplit_once('.').map_or(filename, |(s, _)| s);
-	let words = stem.replace(['-', '_'], " ");
-	let mut chars = words.trim().chars();
-	match chars.next() {
-		Some(c) => c.to_uppercase().chain(chars).collect(),
-		None => String::new(),
-	}
+	upper_first(stem.replace(['-', '_'], " ").trim())
 }

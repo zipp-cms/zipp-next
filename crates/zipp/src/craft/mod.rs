@@ -28,7 +28,9 @@ use crate::db::{now, parse_iso};
 use crate::drafts::record_revision;
 use crate::entries::{self, EntryInput, next_position};
 use crate::error::{Error, Result};
-use crate::schema::{ASSET, Component, Field, FieldKind, Schema, SectionKind};
+use crate::schema::{
+	ASSET, Component, Field, FieldKind, Schema, SectionKind, upper_first,
+};
 
 mod export;
 mod html;
@@ -800,13 +802,6 @@ impl Importer<'_> {
 		}
 		Some(block)
 	}
-}
-
-fn upper_first(s: &str) -> String {
-	let mut c = s.chars();
-	c.next()
-		.map(|f| f.to_uppercase().chain(c).collect())
-		.unwrap_or_default()
 }
 
 #[cfg(test)]
