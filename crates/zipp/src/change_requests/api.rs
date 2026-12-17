@@ -9,7 +9,8 @@ pub struct ListReq {}
 
 request!(ListReq, GET "/change-requests" => Vec<ChangeRequest>);
 
-/// A change of the content model someone needs, anyone may write one.
+/// A change of the content model someone needs, anyone who may see Setup
+/// may write one.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CreateReq {
 	/// the path of the Setup page

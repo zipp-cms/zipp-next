@@ -49,7 +49,8 @@ pub(super) async fn serve(
 			Some((site, url)) if schema.get_site(site).is_some() => {
 				Ok((site.to_string(), url.to_string()))
 			}
-			_ => Err(format!("--site-url {s:?} needs <site>=<url>")),
+			Some((site, _)) => Err(format!("--site-url {s:?}: no site {site}")),
+			None => Err(format!("--site-url {s:?} needs <site>=<url>")),
 		})
 		.collect::<Result<SiteUrls, _>>()?;
 	// they go into a header of the studio

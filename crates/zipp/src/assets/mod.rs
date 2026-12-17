@@ -1,5 +1,5 @@
 //! Assets: uploaded files and images. A file lives in
-//! `<files>/<id>/<filename>`, its transforms in `<files>/<id>/t/` where
+//! `<files>/<id>/<filename>`, its transforms in `<files>/<id>/.t/` where
 //! they are generated on the first request. Changing the focal point or
 //! the edits (see `Edits`) deletes them.
 //!
