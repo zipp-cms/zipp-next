@@ -1,5 +1,6 @@
 use super::*;
 use crate::assets::linkable_by;
+use crate::content::links_of;
 
 /// Creates an entry in all sites, or updates it in one site when `id` is
 /// given, with a revision of who did it (`None`: the system). Shared
@@ -386,35 +387,29 @@ fn check_relations(
 	let comp = schema.get(ty).unwrap();
 	let user = crate::auth::user_of(conn, user_id)?;
 	let mut gone = vec![];
-	for rel in relations(schema, comp, fields) {
-		let kind = match rel.target {
-			Target::Entries { .. } => LinkKind::Entry,
-			Target::Assets { .. } => LinkKind::Asset,
+	for (kind, id) in links_of(schema, comp, fields) {
+		let found = match kind {
+			LinkKind::Entry => find_owner(conn, id)?,
+			// an asset has no section or author
+			_ => conn
+				.query_row(
+					"SELECT '', NULL FROM assets
+					WHERE id = ?1 AND deleted_at IS NULL",
+					[id],
+					|r| Ok((r.get(0)?, r.get(1)?)),
+				)
+				.optional()?,
 		};
-		for id in rel.ids {
-			let found = match kind {
-				LinkKind::Entry => find_owner(conn, id)?,
-				// an asset has no section or author
-				_ => conn
-					.query_row(
-						"SELECT '', NULL FROM assets
-						WHERE id = ?1 AND deleted_at IS NULL",
-						[id],
-						|r| Ok((r.get(0)?, r.get(1)?)),
-					)
-					.optional()?,
-			};
-			let visible = found.is_some_and(|(s, a)| match (&user, kind) {
-				(None, _) => true,
-				_ if before.contains(&(kind, id)) => true,
-				(Some(u), LinkKind::Entry) => {
-					u.can_entry(schema, &s, a, Access::View)
-				}
-				(Some(u), _) => u.can_assets(schema, Access::View),
-			});
-			if !visible {
-				gone.push((kind, id));
+		let visible = found.is_some_and(|(s, a)| match (&user, kind) {
+			(None, _) => true,
+			_ if before.contains(&(kind, id)) => true,
+			(Some(u), LinkKind::Entry) => {
+				u.can_entry(schema, &s, a, Access::View)
 			}
+			(Some(u), _) => u.can_assets(schema, Access::View),
+		});
+		if !visible {
+			gone.push((kind, id));
 		}
 	}
 	if !gone.is_empty() {
@@ -558,23 +553,6 @@ pub(crate) fn check_fields(
 		return Err(Error::Invalid(errors));
 	}
 	Ok(fields)
-}
-
-/// The links of field values, the `before` of [`check_relations`].
-fn links_of(
-	schema: &Schema,
-	comp: &Component,
-	fields: &Value,
-) -> Vec<(LinkKind, i64)> {
-	let mut out = vec![];
-	for rel in relations(schema, comp, fields) {
-		let kind = match rel.target {
-			Target::Entries { .. } => LinkKind::Entry,
-			Target::Assets { .. } => LinkKind::Asset,
-		};
-		out.extend(rel.ids.into_iter().map(|id| (kind, id)));
-	}
-	out
 }
 
 /// Whether a filename ends with one of the extensions (lowercase).

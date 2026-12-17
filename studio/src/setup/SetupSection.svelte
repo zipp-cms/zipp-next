@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { titleOf } from '../core/format';
 	import { gqlType, visibleRoles } from './setup';
 	import {
 		componentPath,
@@ -212,7 +213,7 @@
 				<h2>{t('setup.access')}</h2>
 				<Table
 					rows={access}
-					key={a => a.name}
+					key={a => a.handle ?? ''}
 					columns={[t('setup.role'), t('setup.may')]}
 				>
 					{#snippet row(a)}
@@ -239,7 +240,7 @@
 			<ul class="plain">
 				{#each entries as e, i (e.id)}
 					<li style:padding-left="{entryDepths[i] * 0.75}rem">
-						<a href={entryPath(handle, e.id)}>{e.title}</a>
+						<a href={entryPath(handle, e.id)}>{titleOf(e)}</a>
 						<EntryBadges
 							{schema}
 							published={published[e.id] ?? {}}

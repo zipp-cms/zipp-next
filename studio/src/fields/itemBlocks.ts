@@ -1,9 +1,9 @@
 import { mount, unmount } from 'svelte';
 import type { ItemBlocks } from 'zipp-ui/field';
-import { componentOf, defaults } from '../core/schema';
+import { componentOf } from '../core/schema';
 import type { FieldOf, Schema, Values } from '../core/schema';
 import type { Refs } from '../entries/api';
-import { newBlockId, withNewIds } from './blocks.svelte';
+import { copyBlock, newBlock } from './blocks.svelte';
 import ItemBlock from './ItemBlock.svelte';
 
 /** What a custom field's editor shows its blocks with, read when used. */
@@ -32,17 +32,8 @@ export function itemBlocks(
 			const c = componentOf(schema, handle);
 			return { handle, name: c?.name ?? handle, icon: c?.icon ?? null };
 		}),
-		create: type => ({
-			id: newBlockId(),
-			type,
-			fields: defaults(schema, type),
-		}),
-		copy(block) {
-			// a plain copy, also of a block in the module's state
-			const b = JSON.parse(JSON.stringify(block));
-			withNewIds(schema, b);
-			return b;
-		},
+		create: type => newBlock(schema, type),
+		copy: block => copyBlock(schema, block),
 		mount(target, id) {
 			const c = mount(ItemBlock, { target, context, props: { src, id } });
 			return { destroy: () => unmount(c) };

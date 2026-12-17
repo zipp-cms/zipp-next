@@ -12,7 +12,7 @@ export type Hit =
 	{ kind: 'entry'; entry: EntryHit } | { kind: 'asset'; asset: Asset };
 
 /** The results under a heading: a section's entries, or the files. */
-type HitGroup = { name: string; hits: Hit[] };
+type HitGroup = { key: string; name: string; hits: Hit[] };
 
 /**
  * The search of the studio as you type: it asks the server a moment
@@ -80,7 +80,11 @@ function group(schema: Schema, found: Found): HitGroup[] {
 	for (const entry of found.entries) {
 		let g = bySection.get(entry.section);
 		if (!g) {
-			g = { name: sectionName(schema, entry.section), hits: [] };
+			g = {
+				key: entry.section,
+				name: sectionName(schema, entry.section),
+				hits: [],
+			};
 			bySection.set(entry.section, g);
 			out.push(g);
 		}
@@ -88,7 +92,12 @@ function group(schema: Schema, found: Found): HitGroup[] {
 	}
 	if (found.assets.length) {
 		const hits = found.assets.map(asset => ({ kind: 'asset', asset }));
-		out.push({ name: t('search.assets'), hits: hits as Hit[] });
+		// a key no section handle has
+		out.push({
+			key: ' assets',
+			name: t('search.assets'),
+			hits: hits as Hit[],
+		});
 	}
 	return out;
 }

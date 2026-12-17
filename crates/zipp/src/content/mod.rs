@@ -19,6 +19,7 @@ mod validate;
 pub(crate) use relations::Target;
 pub(crate) use relations::asset_folders;
 pub(crate) use relations::drop_links;
+pub(crate) use relations::links_of;
 pub(crate) use relations::relations;
 pub(crate) use validate::Live;
 pub(crate) use validate::check_default;

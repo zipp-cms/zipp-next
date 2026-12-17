@@ -1,5 +1,5 @@
 import type { Block, Component, Link, Schema, Values } from '../core/schema';
-import { componentOf } from '../core/schema';
+import { componentOf, defaults } from '../core/schema';
 import { t } from '../i18n/index.svelte';
 import type { Refs } from '../entries/api';
 import { hasTarget, isEmpty, linkTarget } from './link/link';
@@ -21,17 +21,31 @@ export function showBlock(path: string, index: number) {
  * start, so its state in this browser (open, its tab) stays when saving
  * loads the content again.
  */
-export function newBlockId(): string {
+function newBlockId(): string {
 	const n = crypto.getRandomValues(new Uint32Array(2));
 	return [...n].map(x => x.toString(16).padStart(8, '0')).join('');
+}
+
+/** A block made in the studio, it has an id from the start. */
+type NewBlock = Block & { id: string };
+
+/** A new block of a type, with the defaults of its fields. */
+export function newBlock(schema: Schema, type: string): NewBlock {
+	return { id: newBlockId(), type, fields: defaults(schema, type) };
 }
 
 /**
  * A copy of a block is new, also the blocks in it: its fields' blocks,
  * the blocks embedded in a rich text and those in groups get new ids.
- * Changes `block`, a snapshot.
+ * A plain copy, also of a block in the state of a plugin's module.
  */
-export function withNewIds(schema: Schema, block: Block) {
+export function copyBlock(schema: Schema, block: Block): NewBlock {
+	const copy = JSON.parse(JSON.stringify(block));
+	withNewIds(schema, copy);
+	return copy;
+}
+
+function withNewIds(schema: Schema, block: Block) {
 	block.id = newBlockId();
 	fieldsWithNewIds(schema, block.type, block.fields);
 }

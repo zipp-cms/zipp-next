@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { tick } from 'svelte';
+	import { titleOf } from '../core/format';
+	import { onDestroy, tick } from 'svelte';
 	import { layer, trapTab } from 'zipp-ui/layers';
 	import Icon from 'zipp-ui/Icon.svelte';
 	import { go, site } from '../core/router.svelte';
@@ -32,10 +33,10 @@
 	// also from a field that has the focus, unlike autofocus
 	$effect(() => input?.focus());
 
-	const close = () => {
-		s.stop();
-		searchBox.open = false;
-	};
+	// also when Cmd+K closes it
+	onDestroy(() => s.stop());
+
+	const close = () => (searchBox.open = false);
 
 	function open(hit: Hit) {
 		close();
@@ -119,7 +120,7 @@
 					{s.loading ? t('search.searching') : t('ui.nothingFound')}
 				</p>
 			{/if}
-			{#each s.groups as g (g.name)}
+			{#each s.groups as g (g.key)}
 				<!-- a listbox has only groups and options, the group is named -->
 				<div role="group" aria-label={g.name}>
 					<div class="name overline" aria-hidden="true">{g.name}</div>
@@ -141,7 +142,7 @@
 								<span class="text">
 									<span class="title">
 										<span class="truncate">
-											{@render marked(hit.entry.title)}
+											{@render marked(titleOf(hit.entry))}
 										</span>
 										{#if !hit.entry.published}
 											<span class="badge draft">

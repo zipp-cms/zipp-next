@@ -101,8 +101,8 @@ pub fn user(conn: &Connection, id: i64) -> Result<User> {
 	Ok(get(conn, id)?.user)
 }
 
-/// What is wrong with an email, language and new password, by field. The
-/// email is another user's, `id` is the user's own (`None` for a new one).
+/// What is wrong with an email, language and new password, by field: an
+/// email of another user than `id` is taken (`None` for a new one).
 pub fn check(
 	conn: &Connection,
 	id: Option<i64>,
@@ -218,7 +218,7 @@ pub fn set_role(conn: &Connection, id: i64, role: Option<&str>) -> Result<()> {
 pub fn email_mail(old: &str, new: &str, german: bool) -> crate::mail::Mail {
 	if german {
 		let text = format!(
-			"Die E-Mail-Adresse Ihres Kontos wurde zu {new} geändert.\n\n\
+			"Die E-Mail-Adresse Ihres Kontos wurde in {new} geändert.\n\n\
 			Waren Sie das nicht, melden Sie es sofort einem Admin der Website."
 		);
 		return crate::mail::Mail::new(
@@ -234,8 +234,8 @@ pub fn email_mail(old: &str, new: &str, german: bool) -> crate::mail::Mail {
 	crate::mail::Mail::new(old, "Your email was changed", &text)
 }
 
+/// Deletes a user, their sessions and links go with them.
 pub fn delete(conn: &Connection, id: i64) -> Result<()> {
-	conn.execute("DELETE FROM sessions WHERE user_id = ?1", [id])?;
 	match conn.execute("DELETE FROM users WHERE id = ?1", [id])? {
 		0 => Err(Error::NotFound),
 		_ => Ok(()),

@@ -2,7 +2,7 @@ use super::*;
 use crate::entries::query::relation_field;
 
 /// The arguments of `entry`, `entries` and `entryCount`, the same as the
-/// rest api (see query.rs).
+/// rest api (see [`crate::entries::query`]).
 pub(super) fn entries_args(field: GqlField, schema: &Schema) -> GqlField {
 	query_args(schema)
 		.into_iter()
@@ -148,11 +148,7 @@ pub(super) fn sites_field(name: &str) -> GqlField {
 }
 
 pub(super) fn site_object() -> Object {
-	let field = |name: &'static str, ty: &'static str| {
-		GqlField::new(name, TypeRef::named_nn(ty), move |ctx| {
-			value_field(ctx, name)
-		})
-	};
+	let field = |name, ty| value_object_field(name, TypeRef::named_nn(ty));
 	Object::new("Site")
 		.field(field("id", TypeRef::INT))
 		.field(field("baseUrl", TypeRef::STRING))

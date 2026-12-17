@@ -22,7 +22,7 @@ use crate::drafts::{keep_live, record_revision};
 use crate::entries::query::{OwnOnly, Query};
 use crate::error::{Error, Result};
 use crate::schema::Access;
-use crate::schema::{Component, LinkKind, Schema, Section, SectionKind};
+use crate::schema::{LinkKind, Schema, Section, SectionKind};
 use crate::{AppState, ChangeKind};
 
 pub mod api;
@@ -177,8 +177,11 @@ pub struct EntryRef {
 	pub author_id: Option<i64>,
 }
 
-/// An [`EntryRef`] of `e.id, e.section, e.type, s.title, s.slug, s.uri,
-/// s.published, e.post_date, e.expiry_date, e.author_id`.
+/// The columns of an [`EntryRef`], entries `e` with their sites `s`.
+const REF_COLUMNS: &str = "e.id, e.section, e.type, s.title, s.slug, s.uri, \
+	s.published, e.post_date, e.expiry_date, e.author_id";
+
+/// An [`EntryRef`] of [`REF_COLUMNS`].
 fn entry_ref(r: &rusqlite::Row) -> rusqlite::Result<EntryRef> {
 	Ok(EntryRef {
 		id: r.get(0)?,
@@ -592,8 +595,7 @@ pub(crate) fn refs(
 	published_only: bool,
 ) -> Result<BTreeMap<i64, EntryRef>> {
 	let sql = format!(
-		"SELECT DISTINCT e.id, e.section, e.type, s.title, s.slug, s.uri,
-			s.published, e.post_date, e.expiry_date, e.author_id
+		"SELECT DISTINCT {REF_COLUMNS}
 		FROM entry_relations r
 		JOIN entries e ON e.id = r.target_id
 		JOIN entry_sites s ON s.entry_id = e.id AND s.site = r.site
@@ -615,8 +617,7 @@ pub(crate) fn refs_of(
 	site: &str,
 ) -> Result<BTreeMap<i64, EntryRef>> {
 	let sql = format!(
-		"SELECT e.id, e.section, e.type, s.title, s.slug, s.uri, s.published,
-			e.post_date, e.expiry_date, e.author_id
+		"SELECT {REF_COLUMNS}
 		FROM entries e JOIN entry_sites s ON s.entry_id = e.id AND s.site = ?
 		WHERE e.deleted_at IS NULL AND e.id IN ({})",
 		marks(ids.len())

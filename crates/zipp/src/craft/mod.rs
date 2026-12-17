@@ -28,7 +28,9 @@ use crate::db::{now, parse_iso};
 use crate::drafts::record_revision;
 use crate::entries::{self, EntryInput, next_position};
 use crate::error::{Error, Result};
-use crate::schema::{ASSET, Component, Field, FieldKind, Schema, SectionKind};
+use crate::schema::{
+	ASSET, Component, Field, FieldKind, Schema, SectionKind, upper_first,
+};
 
 mod export;
 mod html;
@@ -613,7 +615,7 @@ impl Importer<'_> {
 		// each flat Craft field with the places it fits
 		let mut fits = vec![];
 		for (handle, v) in craft.as_object().into_iter().flatten() {
-			if v.is_null() || comp.fields.iter().any(|f| &f.handle == handle) {
+			if v.is_null() || comp.field(handle).is_some() {
 				continue;
 			}
 			let mut places = vec![];
@@ -790,7 +792,7 @@ impl Importer<'_> {
 		let mut fields = self.fields(comp, &nested["fields"]);
 		let title = nested["title"].as_str().filter(|t| !t.is_empty());
 		if let Some(t) = title
-			&& comp.fields.iter().any(|f| f.handle == "title")
+			&& comp.field("title").is_some()
 		{
 			fields["title"] = Value::from(t);
 		}
@@ -800,13 +802,6 @@ impl Importer<'_> {
 		}
 		Some(block)
 	}
-}
-
-fn upper_first(s: &str) -> String {
-	let mut c = s.chars();
-	c.next()
-		.map(|f| f.to_uppercase().chain(c).collect())
-		.unwrap_or_default()
 }
 
 #[cfg(test)]

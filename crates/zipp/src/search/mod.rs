@@ -10,7 +10,7 @@ use rusqlite::{Connection, params, params_from_iter};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use crate::assets::Asset;
+use crate::assets::{Asset, AssetList};
 use crate::auth::Authed;
 use crate::content::{inner, markdown_text, richtext};
 use crate::db::marks;
@@ -217,8 +217,15 @@ pub fn search(
 	let own_only = auth.own_only(schema);
 	let entries =
 		find_entries(conn, site, &sections, own_only.as_ref(), &words)?;
+	// the newest first
+	let assets = AssetList {
+		words,
+		order_by: Some("id DESC".into()),
+		limit: Some(LIMIT),
+		..Default::default()
+	};
 	let assets = match auth.can_assets(schema, Access::View) {
-		true => crate::assets::find(conn, &words, LIMIT)?,
+		true => crate::assets::list(conn, &assets)?,
 		false => vec![],
 	};
 	Ok(Found { entries, assets })

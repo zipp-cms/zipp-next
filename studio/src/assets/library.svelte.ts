@@ -99,4 +99,9 @@ export class Library {
 		this.search = search;
 		this.loadingAssets.later(this.ask, assets => this.show(assets));
 	}
+
+	/** Drops a search that waits, when the library closes. */
+	stop() {
+		this.loadingAssets.stop();
+	}
 }

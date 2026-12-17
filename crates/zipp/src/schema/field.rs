@@ -917,16 +917,32 @@ impl Field {
 		self
 	}
 
-	/// Most characters of a text, entries of a relation or blocks.
+	/// Most characters of a text, entries of a relation, assets or blocks.
 	pub fn max(mut self, n: u32) -> Self {
 		match &mut self.kind {
 			FieldKind::Text { max, .. }
 			| FieldKind::Relation { max, .. }
 			| FieldKind::Assets { max, .. }
 			| FieldKind::Blocks { max, .. } => *max = Some(n),
-			_ => panic!("{}: max is not for numbers, use range", self.handle),
+			FieldKind::Number { .. } => {
+				panic!("{}: max is not for numbers, use range", self.handle)
+			}
+			_ => panic!(
+				"{}: max is only for text, relations, assets and blocks",
+				self.handle
+			),
 		}
 		self
+	}
+}
+
+/// The text with its first letter in uppercase, `eventDate` is
+/// `EventDate`.
+pub(crate) fn upper_first(s: &str) -> String {
+	let mut chars = s.chars();
+	match chars.next() {
+		Some(c) => c.to_uppercase().chain(chars).collect(),
+		None => String::new(),
 	}
 }
 

@@ -13,7 +13,7 @@ use zipp::axum::http::StatusCode;
 use zipp::axum::response::{IntoResponse, Response};
 use zipp::axum::routing::post;
 use zipp::client::ClientAddr;
-use zipp::content::valid_email;
+use zipp::content::{FieldError, valid_email};
 use zipp::db::{MINUTE_MS, now};
 use zipp::entries::single_fields;
 use zipp::mail::Mail;
@@ -172,7 +172,7 @@ fn settings(
 pub(crate) fn check(
 	form: &Form,
 	values: &Map<String, Value>,
-) -> Result<Vec<String>, Vec<Value>> {
+) -> Result<Vec<String>, Vec<FieldError>> {
 	let mut errors = vec![];
 	let mut out = vec![];
 	for f in &form.fields {
@@ -182,25 +182,25 @@ pub(crate) fn check(
 			Some(Value::Number(n)) => n.to_string(),
 			Some(Value::Bool(b)) => b.to_string(),
 			Some(_) => {
-				errors.push(error(&f.handle, "Text"));
+				errors.push(FieldError::new(&f.handle, "Text"));
 				continue;
 			}
 		};
 		if v.is_empty() && f.required {
-			errors.push(error(&f.handle, "Required"));
+			errors.push(FieldError::new(&f.handle, "Required"));
 		} else if v.chars().count() > f.max {
-			errors.push(error(
+			errors.push(FieldError::new(
 				&f.handle,
-				&format!("At most {} characters", f.max),
+				format!("At most {} characters", f.max),
 			));
 		} else if !v.is_empty()
 			&& f.kind == FormFieldKind::Email
 			&& !valid_email(&v)
 		{
-			errors.push(error(&f.handle, "An email address"));
+			errors.push(FieldError::new(&f.handle, "An email address"));
 		} else if f.kind != FormFieldKind::Multiline && v.contains(['\n', '\r'])
 		{
-			errors.push(error(&f.handle, "One line"));
+			errors.push(FieldError::new(&f.handle, "One line"));
 		}
 		out.push(v);
 	}
@@ -208,10 +208,6 @@ pub(crate) fn check(
 		true => Ok(out),
 		false => Err(errors),
 	}
-}
-
-fn error(path: &str, message: &str) -> Value {
-	json!({ "path": path, "message": message })
 }
 
 /// The lines of the mail: short fields first, the long ones after.

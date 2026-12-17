@@ -250,7 +250,11 @@ async fn alt_text_per_site() {
 	// found by the alt text of any site, not by a site's handle
 	let found = |q: &str| {
 		let conn = ts.state.db.conn();
-		find(&conn, &[q.to_string()], 10).unwrap().len()
+		let q = AssetList {
+			words: vec![q.to_string()],
+			..Default::default()
+		};
+		list(&conn, &q).unwrap().len()
 	};
 	assert_eq!(found("bild"), 1);
 	assert_eq!(found("de"), 0);

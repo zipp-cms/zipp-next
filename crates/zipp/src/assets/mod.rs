@@ -1,5 +1,5 @@
 //! Assets: uploaded files and images. A file lives in
-//! `<files>/<id>/<filename>`, its transforms in `<files>/<id>/t/` where
+//! `<files>/<id>/<filename>`, its transforms in `<files>/<id>/.t/` where
 //! they are generated on the first request. Changing the focal point or
 //! the edits (see `Edits`) deletes them.
 //!
@@ -52,7 +52,7 @@ pub(crate) use folders::{
 	move_assets, top_count, update_folder,
 };
 pub(crate) use manage::{
-	AssetChange, AssetList, InFolder, Kind, Usage, count, delete, find, list,
+	AssetChange, AssetList, InFolder, Kind, Usage, count, delete, list,
 	replace, search, update, usage,
 };
 

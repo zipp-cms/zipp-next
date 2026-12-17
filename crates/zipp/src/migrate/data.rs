@@ -9,8 +9,9 @@
 //! [`DataTx::each`] changes every stored copy of an entry or block, like
 //! the ops do: the live content of each site, drafts and revisions, also
 //! of entries in the trash, so publishing a draft or restoring a revision
-//! later brings the new shape, and the fields of assets. The indexes, the search and the uris are
-//! rebuilt after the migrations, as after the ops.
+//! later brings the new shape, and the fields of assets and users. The
+//! indexes, the search and the uris are rebuilt after the migrations, as
+//! after the ops.
 
 use std::fmt;
 use std::sync::Arc;

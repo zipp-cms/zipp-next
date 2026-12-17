@@ -23,7 +23,7 @@
 //! from the first place that has one: the entry's SEO field, its entry
 //! type (settings, then code), its section (settings, then code), the
 //! global settings. Every entry gets `seoJson` and `seo` in GraphQL, the
-//! root `seoJson(siteId:)` and `seo(siteId:)`; the website proxies the
+//! root `seoJson` and `seo` (`siteId:` or `site:`); the website proxies the
 //! sitemaps and robots.txt.
 
 use std::collections::BTreeMap;
@@ -96,7 +96,7 @@ const DAYS: &[&str] = &[
 ];
 
 /// The SEO of a site, added with `Schema::plugin(Seo::new())`.
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Seo {
 	/// by section handle
 	pub sections: BTreeMap<String, SeoDefaults>,
@@ -139,12 +139,19 @@ impl Default for SeoDefaults {
 	}
 }
 
+impl Default for Seo {
+	fn default() -> Self {
+		Self {
+			sections: BTreeMap::new(),
+			types: BTreeMap::new(),
+			sitemap_page_size: 2000,
+		}
+	}
+}
+
 impl Seo {
 	pub fn new() -> Self {
-		Self {
-			sitemap_page_size: 2000,
-			..Default::default()
-		}
+		Self::default()
 	}
 
 	/// The plugin of a schema. What calls it only runs with the plugin on.

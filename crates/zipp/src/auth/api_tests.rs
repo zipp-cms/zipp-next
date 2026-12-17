@@ -225,3 +225,31 @@ async fn long_emails_aren_t_counted() {
 	let err = ts.anonymous().call(&login(&long, "x")).await.unwrap_err();
 	assert_eq!(err, Error::LoginIncorrect);
 }
+
+#[tokio::test]
+async fn invited_users_take_as_long_as_others() {
+	let ts = TestServer::new(site());
+	add_user(&ts.state.db.conn(), "e@x.ch", "password1", None).unwrap();
+	// invited, no password yet
+	crate::users::create(&ts.state.db.conn(), "i@x.ch", "", "", None, "")
+		.unwrap();
+	let anon = ts.anonymous();
+
+	// the fastest of a few, bcrypt takes the same for both
+	let fastest = |email: &'static str| {
+		let anon = &anon;
+		async move {
+			let mut min = std::time::Duration::MAX;
+			for _ in 0..5 {
+				let start = std::time::Instant::now();
+				let err = anon.call(&login(email, "wrong")).await;
+				assert_eq!(err.unwrap_err(), Error::LoginIncorrect);
+				min = min.min(start.elapsed());
+			}
+			min
+		}
+	};
+	let known = fastest("e@x.ch").await;
+	let invited = fastest("i@x.ch").await;
+	assert!(invited * 3 > known, "{invited:?} vs {known:?}");
+}

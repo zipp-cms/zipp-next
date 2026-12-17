@@ -47,6 +47,7 @@ pub use field::FieldKind;
 pub(crate) use field::Holds;
 pub use field::LinkKind;
 pub use field::humanize;
+pub(crate) use field::upper_first;
 pub use field::{ButtonOption, Choice};
 
 /// The single of the texts of the frontend, see [`Schema::translations`].

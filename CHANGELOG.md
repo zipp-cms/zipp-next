@@ -1,5 +1,50 @@
 # Changelog
 
+## Unreleased
+
+### Security
+
+- A login with the email of an invited user who has no password yet
+  answered at once, unknown emails and wrong passwords only after
+  bcrypt: the time told which emails were invited. It takes as long now.
+- A url column of a table in a draft reached GraphQL unchecked in a
+  preview, also `javascript:` urls a frontend could run as a link of
+  the website: it is null now unless it is a web url or a path, like
+  the url of a link field.
+
+### Studio
+
+- Ctrl+S on a user's page saves like its button: not while it saves
+  or without a change, and with the required fields checked; pressed
+  twice it could create a new user twice.
+- A dropped folder whose name starts or ends with a space uploads its
+  files into it, no longer to the top of the library.
+- An entry without a title shows as Untitled everywhere: in links,
+  the search, the trash, an asset's usage, Setup and the questions
+  before it goes to the trash, which had an empty name.
+- The SEO card on a section's Setup page shows when two of its entry
+  types have the same name, it failed to render.
+- The search shows its results when a section has the name of another
+  or of the files' group (Assets, Dateien); it broke on them.
+- The outline of the blocks in the editor's sidebar leaves out blocks
+  fields that a condition hides.
+- A text, email or url cell of a table that was typed in and cleared
+  is empty again, it kept an empty text: the row didn't count as
+  empty and the entry showed a change.
+- The agent's chat reads on after any number of dropped streams while
+  events come, it gave up after 120 drops in a run; when it gives up
+  it says the answer ended early instead of "reconnect".
+- The image editor says when the browser can't show an image (a
+  broken file) instead of loading forever.
+
+### Fixes
+
+- `Seo::default()` is `Seo::new()`: it had a sitemap page size of 0,
+  which divided by zero in the sitemap.
+- Errors that say what is wrong: `serve --site-url` of a site that
+  doesn't exist, a field that can't be indexed (it named only some of
+  the kinds that can).
+
 ## 0.3.0 (2026-11-14)
 
 New entries that save themselves and required fields only to publish,
