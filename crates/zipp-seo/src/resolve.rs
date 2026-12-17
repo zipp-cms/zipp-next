@@ -405,7 +405,12 @@ impl Values {
 			description,
 			image,
 			url: e.url.clone(),
-			canonical: text(&field["canonicalUrl"]).or(e.url.clone()),
+			// a draft isn't checked like a save: only what saving allows
+			canonical: text(&field["canonicalUrl"])
+				.filter(|u| {
+					u.starts_with("https://") || u.starts_with("http://")
+				})
+				.or(e.url.clone()),
 			robots: robots(field, &defaults, g),
 		}
 	}
