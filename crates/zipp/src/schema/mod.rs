@@ -396,7 +396,9 @@ impl Schema {
 	}
 
 	/// The transform of a name: a named one or one of the allowed sizes,
-	/// `w800`, `h800` or `w800h450`.
+	/// `w800`, `h800` or `w800h450`. Only in that form: `w0800` or
+	/// `w+800` would be the same size under another name, each kept as a
+	/// file of its own (a full disk by url).
 	pub(crate) fn transform_named(&self, name: &str) -> Option<Transform> {
 		if let Some(t) = self.get_transform(name) {
 			return Some(t.clone());
@@ -409,7 +411,7 @@ impl Schema {
 			},
 			None => (None, Some(num(name.strip_prefix('h')?)?)),
 		};
-		self.size_transform(w, h)
+		self.size_transform(w, h).filter(|t| t.handle == name)
 	}
 
 	/// The transform of an allowed size, like Craft's `url(width: 800,
