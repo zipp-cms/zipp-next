@@ -52,7 +52,7 @@ pub(crate) use folders::{
 	move_assets, top_count, update_folder,
 };
 pub(crate) use manage::{
-	AssetChange, AssetList, InFolder, Kind, Usage, count, delete, find, list,
+	AssetChange, AssetList, InFolder, Kind, Usage, count, delete, list,
 	replace, search, update, usage,
 };
 

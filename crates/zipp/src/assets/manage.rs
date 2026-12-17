@@ -237,30 +237,6 @@ fn word_sql(i: usize) -> String {
 	)
 }
 
-/// Assets whose filename, title or alt text contain every word, the
-/// newest first, for the studio's search.
-pub(crate) fn find(
-	conn: &Connection,
-	words: &[String],
-	limit: i64,
-) -> Result<Vec<Asset>> {
-	if words.is_empty() {
-		return Ok(vec![]);
-	}
-	let likes: Vec<String> = (1..=words.len()).map(word_sql).collect();
-	let sql = format!(
-		"SELECT {COLUMNS} FROM assets WHERE deleted_at IS NULL AND {}
-		ORDER BY id DESC LIMIT {limit}",
-		likes.join(" AND ")
-	);
-	let values = words.iter().map(|w| format!("%{}%", escape_like(w)));
-	let mut stmt = conn.prepare(&sql)?;
-	let assets = stmt
-		.query_map(rusqlite::params_from_iter(values), from_row)?
-		.collect::<rusqlite::Result<_>>()?;
-	Ok(assets)
-}
-
 /// What an editor changes of an asset.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
