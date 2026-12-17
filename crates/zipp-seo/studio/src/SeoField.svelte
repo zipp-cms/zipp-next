@@ -29,11 +29,16 @@
 
 	let defaults = $state(null);
 	let social = $state(false);
+	// only the newest counts: the editor can switch the site meanwhile
 	$effect(() => {
 		if (entryId === null) return;
+		let stale = false;
 		host.request('GET', `/entries/${entryId}/seo?site=${site}`)
-			.then(d => (defaults = d))
+			.then(d => {
+				if (!stale) defaults = d;
+			})
 			.catch(() => {});
+		return () => (stale = true);
 	});
 
 	const title = $derived(
