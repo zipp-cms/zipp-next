@@ -125,10 +125,6 @@ pub(super) fn nav_items(
 	Ok(out)
 }
 
-fn value_object_field(name: &'static str, ty: TypeRef) -> GqlField {
-	GqlField::new(name, ty, move |ctx| value_field(ctx, name))
-}
-
 /// The fields of a link on `obj`.
 fn link_fields(obj: Object) -> Object {
 	let field = value_object_field;
