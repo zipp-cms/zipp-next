@@ -5,6 +5,7 @@
 	import type { Revision } from '../drafts';
 	import RevisionList from './RevisionList.svelte';
 	import type { EntryEditor } from './entryEditor.svelte';
+	import { isShown } from '../../fields/conditions';
 	import { t } from '../../i18n/index.svelte';
 
 	/**
@@ -37,11 +38,13 @@
 	const comp = $derived(ed.comp!);
 	const multiSite = $derived(schema.sites.length > 1);
 
-	// the blocks fields on screen, each with its blocks
+	// the blocks fields on screen (their conditions hold), each with its
+	// blocks
 	const outlines = $derived(
 		comp.fields
 			.filter(f => f.kind === 'blocks')
 			.filter(f => !shownFields || shownFields.includes(f.handle))
+			.filter(f => isShown(comp, f.handle, ed.fields))
 			.map(f => ({
 				field: f,
 				blocks: (ed.fields[f.handle] ?? []) as Block[],

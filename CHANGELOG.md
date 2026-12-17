@@ -16,6 +16,8 @@
   types have the same name, it failed to render.
 - The search shows its results when a section has the name of another
   or of the files' group (Assets, Dateien); it broke on them.
+- The outline of the blocks in the editor's sidebar leaves out blocks
+  fields that a condition hides.
 
 ## 0.3.0 (2026-11-14)
 
