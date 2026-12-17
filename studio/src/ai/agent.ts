@@ -1,4 +1,5 @@
 import { request, stream } from '../core/client';
+import { t } from '../i18n/index.svelte';
 
 /**
  * The coding agent of the plugin `agent` (development): a run per
@@ -49,5 +50,6 @@ export async function agentEvents(
 		}
 		line(Number(ev.id), event);
 	}
-	throw new Error('reconnect');
+	// read again by the chat, shown when it gives up
+	throw new Error(t('ai.endedEarly'));
 }
