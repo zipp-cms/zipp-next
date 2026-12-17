@@ -80,7 +80,10 @@ async fn admins_manage_users() {
 	admin.call(&EndSessionsReq { id }).await.unwrap();
 	let err = again.call(&SessionReq {}).await.unwrap_err();
 	assert_eq!(err, Error::InvalidSessionToken);
+	let last = ts.login("anna@x.ch", "password2").await;
 	admin.call(&DeleteReq { id }).await.unwrap();
+	let err = last.call(&SessionReq {}).await.unwrap_err();
+	assert_eq!(err, Error::InvalidSessionToken);
 	let err = admin.call(&DeleteReq { id }).await.unwrap_err();
 	assert_eq!(err, Error::NotFound);
 }
